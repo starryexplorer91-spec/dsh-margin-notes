@@ -1,0 +1,158 @@
+.mn-doc {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  white-space: normal;
+  word-break: normal;
+  font-family: var(--dsw-font-family, system-ui, sans-serif);
+  color: var(--dsw-alias-label-primary);
+  --mn-doc-muted: var(--dsw-alias-label-secondary);
+  --mn-doc-edge: var(--dsw-alias-border-l2);
+  --mn-doc-wash: var(--dsw-alias-bg-module-platform);
+  --mn-doc-mono: var(--ds-font-family-code, ui-monospace, monospace);
+  --mn-doc-accent: var(--dsw-alias-state-business-primary);
+  --mn-doc-pending: color-mix(in srgb, var(--mn-doc-muted) 12%, transparent);
+  --mn-doc-posted: color-mix(in srgb, var(--mn-doc-accent) 10%, transparent);
+  --mn-doc-resolved: var(--mn-doc-posted);
+  --mn-doc-active: color-mix(in srgb, var(--mn-doc-accent) 24%, transparent);
+}
+.mn-doc-port {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+}
+.mn-doc-body {
+  box-sizing: border-box;
+  padding: 16px clamp(8px, 4%, 20px) 36px calc(var(--mn-doc-pin-width) + 12px);
+  color: inherit;
+  text-align: start;
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  tab-size: 4;
+}
+.mn-doc-body:focus-visible { outline: 1px solid var(--mn-doc-edge); outline-offset: -2px; }
+.mn-doc-markdown {
+  max-width: 76ch;
+  margin-inline: auto;
+  font-size: var(--dsh-content-font-size, 15px);
+  line-height: 1.72;
+}
+.mn-doc-markdown :where(p, pre, ul, ol, blockquote, table) { margin: 0 0 1em; }
+.mn-doc-markdown > :last-child { margin-bottom: 0; }
+.mn-doc-markdown :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.3em 0 .5em;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.mn-doc-markdown > :first-child { margin-top: 0; }
+.mn-doc-markdown h1 { font-size: 1.4em; }
+.mn-doc-markdown h2 { font-size: 1.22em; }
+.mn-doc-markdown h3 { font-size: 1.13em; }
+.mn-doc-markdown :is(ol, ul) { padding-inline-start: 1.55em; }
+.mn-doc-markdown ul { list-style-type: disc; }
+.mn-doc-markdown ol { list-style-type: decimal; }
+.mn-doc-markdown li > :is(ol, ul, p) { margin-block: .2em; }
+.mn-doc-markdown li::marker { color: var(--mn-doc-muted); }
+.mn-doc-markdown blockquote { padding-inline-start: 1em; border-inline-start: 3px solid var(--mn-doc-edge); color: var(--mn-doc-muted); }
+.mn-doc-markdown hr { height: 0; border: 0; border-top: 1px solid var(--mn-doc-edge); margin-block: 1.5em; }
+.mn-doc-markdown a { color: var(--mn-doc-accent); text-underline-offset: 3px; }
+.mn-doc-markdown a[href] { cursor: pointer; text-decoration: underline; }
+.mn-doc-alt { color: var(--mn-doc-muted); font-style: italic; }
+.mn-doc-markdown table { border-collapse: collapse; table-layout: fixed; width: 100%; font-size: .93em; }
+.mn-doc-markdown :is(th, td) { text-align: left; padding: .33em .65em; border: 1px solid var(--mn-doc-edge); }
+.mn-doc-markdown th { background: var(--mn-doc-wash); }
+.mn-doc-markdown pre {
+  padding: .85em 1em;
+  background: var(--mn-doc-wash);
+  border-radius: 3px;
+  white-space: pre-wrap;
+  font: .9em/1.7 var(--mn-doc-mono);
+}
+.mn-doc-markdown code { font-family: var(--mn-doc-mono); white-space: inherit; }
+.mn-doc-markdown :not(pre) > code, .mn-doc-markdown > code {
+  padding: .1em .3em;
+  font-size: .9em;
+  border-radius: 4px;
+  background: var(--mn-doc-wash);
+}
+.mn-doc-source { padding-top: 12px; }
+.mn-doc-lines {
+  position: relative;
+  margin: 0 0 0 calc(var(--mn-doc-line-width) + 10px);
+  padding: 0;
+  font: var(--dsh-content-font-size-secondary, 13px)/1.72 var(--mn-doc-mono);
+  white-space: pre;
+  overflow: visible;
+  overflow-wrap: normal;
+}
+.mn-doc-port[data-wrap="true"] .mn-doc-lines { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mn-doc-lines > span::before {
+  content: attr(data-textpreview-line);
+  position: absolute;
+  right: calc(100% + 10px);
+  color: var(--dsw-alias-label-tertiary);
+  text-align: right;
+  font-size: .85em;
+  line-height: 2;
+  pointer-events: none;
+  user-select: none;
+}
+.mn-doc-body::highlight(mn-doc-pending), .mn-doc-body *::highlight(mn-doc-pending) { background-color: var(--mn-doc-pending); }
+.mn-doc-body::highlight(mn-doc-posted), .mn-doc-body *::highlight(mn-doc-posted) { background-color: var(--mn-doc-posted); }
+.mn-doc-body::highlight(mn-doc-resolved), .mn-doc-body *::highlight(mn-doc-resolved) { background-color: var(--mn-doc-resolved); }
+.mn-doc-body::highlight(mn-doc-active), .mn-doc-body *::highlight(mn-doc-active) { background-color: var(--mn-doc-active); }
+.mn-doc-band { position: absolute; pointer-events: none; }
+.mn-doc-band[data-state="pending"] { background: var(--mn-doc-pending); }
+.mn-doc-band[data-state="posted"] { background: var(--mn-doc-posted); }
+.mn-doc-band[data-state="resolved"] { background: var(--mn-doc-resolved); }
+.mn-doc-band[data-state="active"] { background: var(--mn-doc-active); }
+.mn-doc-pin {
+  position: absolute;
+  box-sizing: border-box;
+  width: var(--mn-doc-pin-width);
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid var(--dsw-alias-border-selected);
+  border-radius: 0;
+  background: none;
+  font: 500 11px/1 var(--dsw-font-family, system-ui, sans-serif);
+  font-variant-numeric: tabular-nums;
+  color: var(--mn-doc-muted);
+  user-select: none;
+  cursor: pointer;
+}
+.mn-doc-pin::before { content: attr(data-number); }
+.mn-doc-pin[data-pending] { border-right-style: dashed; font-style: italic; }
+.mn-doc-pin[data-unread] { color: var(--dsw-alias-label-primary); font-weight: 600; }
+.mn-doc-pin[data-unread]::after {
+  content: ""; position: absolute; top: 0; right: -3px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--mn-doc-accent);
+}
+.mn-doc-pin:is([data-state="active"], :focus-visible, :hover) {
+  background: var(--mn-doc-posted);
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--mn-doc-accent);
+}
+.mn-doc-pin:focus-visible { outline: 1px solid var(--mn-doc-accent); outline-offset: 1px; }
+.mn-doc-note {
+  margin: 8px 12px 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--mn-doc-edge);
+  font-size: 12px;
+  color: var(--mn-doc-muted);
+  user-select: none;
+}
+.mn-doc-note button { font: inherit; color: inherit; text-decoration: underline; border: 0; background: none; cursor: pointer; }
