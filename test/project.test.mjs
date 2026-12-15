@@ -55,3 +55,23 @@ test('GitHub issue forms and the private reporting route agree with the security
   const bots = load(await text('.github/dependabot.yml'))
   assert.deepEqual(bots.updates.map(group => group['package-ecosystem']).sort(), ['github-actions', 'npm'])
 })
+
+test('CI pins actions and keeps write permissions out of pull request jobs', async () => {
+  const ci = load(await text('.github/workflows/ci.yml'))
+  assert.deepEqual(ci.permissions, { contents: 'read' })
+  assert.ok(Object.hasOwn(ci.on, 'pull_request'))
+  assert.ok(!Object.hasOwn(ci.on, 'pull_request_target'))
+  for (const [name, job] of Object.entries(ci.jobs)) {
+    if (name !== 'publish') assert.deepEqual(job.permissions ?? ci.permissions, ci.permissions, name)
+    for (const step of job.steps) {
+      if (!step.uses) continue
+      assert.match(step.uses, /@[a-f0-9]{40}$/, step.uses)
+      if (step.uses.startsWith('actions/checkout@')) {
+        assert.notEqual(name, 'publish')
+        assert.equal(step.with['persist-credentials'], false, name)
+      }
+    }
+  }
+  assert.ok(ci.jobs.publish.if.includes("github.event_name == 'push'"))
+  assert.ok(ci.jobs.publish.if.includes("startsWith(github.ref, 'refs/tags/v')"))
+})

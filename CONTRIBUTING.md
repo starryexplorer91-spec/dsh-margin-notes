@@ -23,3 +23,9 @@ Use Node.js 24 (minimum 22.13) and run `npm ci` from the repository root. The DS
 3. Run `npm run pack:check` to verify package contents.
 
 Explain the user-visible change and list checks run or skipped. Submit only original work you can license under 0BSD or compatible third-party material. Preserve third-party licenses and update [NOTICE.md](NOTICE.md) when bundled dependencies change. See [release checks](docs/releasing.md) for how the package is verified.
+
+## Reviewing CI changes
+
+Open the **Checks** tab on the pull request. If **Ready to merge** fails, inspect the first failing platform, package or dependency check in [CI](https://github.com/starryexplorer91-spec/dsh-margin-notes/actions/workflows/ci.yml). Check CodeQL separately. The release job is skipped on pull requests.
+
+For a GitHub Actions update, match the pinned commit SHA to the upstream release and check for changes to permissions or runner requirements. Dependabot groups minor and patch updates but opens separate pull requests for major versions. Keep the version comment next to each SHA up to date.
