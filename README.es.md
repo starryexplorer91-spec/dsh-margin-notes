@@ -39,3 +39,9 @@ Abre un archivo en el panel derecho y selecciona texto. Si no aparece **Comentar
 El complemento usa el idioma elegido en DSH. Si no está disponible, usa el inglés. No traduce tu contenido.
 
 [Uso, privacidad y solución de problemas](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.es.md)
+
+## Proyecto
+
+[Cambios](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CHANGELOG.md) · [Cómo contribuir](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CONTRIBUTING.md) · [Informar de un problema de seguridad en privado](https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new)
+
+El código propio se distribuye bajo [0BSD](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/LICENSE). Las dependencias incluidas conservan sus [licencias](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/NOTICE.md).

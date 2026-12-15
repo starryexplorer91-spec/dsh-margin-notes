@@ -83,12 +83,12 @@ El agente recibe los textos largos por secciones. Si necesitas que revise cada s
 
 ## Desarrollo y pruebas
 
-Para una instalación normal no necesitas seguir estos pasos. El complemento se desarrolló para las interfaces de DSH 0.3.0-rc.2. Para modificar el código fuente necesitas Node.js 22 o posterior y npm.
+Para una instalación normal no necesitas seguir estos pasos. El complemento se desarrolló para las interfaces de DSH 0.3.0-rc.2. Para modificar el código fuente necesitas Node.js 22.13 o posterior y npm.
 
 ```sh
 npm ci
-npm test
-npm run build && npm pack
+npm run check
+npm run dist
 ```
 
 El repositorio incluye el cliente precompilado. Si modificas el código fuente del cliente, vuelve a compilarlo e incluye los archivos generados en el mismo commit.

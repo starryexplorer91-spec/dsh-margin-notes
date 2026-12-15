@@ -39,3 +39,9 @@ https://github.com/starryexplorer91-spec/dsh-margin-notes
 Язык плагина совпадает с языком DSH. Если он не поддерживается, используется английский. Ваши материалы не переводятся.
 
 [Руководство, конфиденциальность и решение проблем](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.ru.md)
+
+## Проект
+
+[История изменений](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CHANGELOG.md) · [Участие в разработке](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CONTRIBUTING.md) · [Сообщить о проблеме безопасности конфиденциально](https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new)
+
+Исходный код проекта распространяется по лицензии [0BSD](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/LICENSE). У встроенных зависимостей сохраняются свои [лицензии](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/NOTICE.md).

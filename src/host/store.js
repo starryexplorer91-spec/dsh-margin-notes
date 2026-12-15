@@ -137,7 +137,7 @@ export function createStore(ctx, domain) {
   async function revoke(key, grant) {
     // Commit the fence first. A retry (or next startup) can then finish cleanup.
     if (!grant.revoked) {
-      const { review, ...metadata } = grant
+      const { review: _review, ...metadata } = grant
       await grants.put(key, { ...metadata, revoked: true })
     }
     if (activity.get(key)) await activity.delete(key)

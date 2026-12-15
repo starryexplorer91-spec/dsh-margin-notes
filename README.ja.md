@@ -39,3 +39,9 @@ https://github.com/starryexplorer91-spec/dsh-margin-notes
 プラグインの表示言語は DSH の設定に従います。未対応の言語では英語で表示されます。ユーザーのコンテンツは翻訳しません。
 
 [使い方、プライバシー、トラブルシューティング](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.ja.md)
+
+## プロジェクト
+
+[変更履歴](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CHANGELOG.md) · [開発への参加](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CONTRIBUTING.md) · [セキュリティ問題を非公開で報告](https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new)
+
+本プロジェクト独自のコードは [0BSD](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/LICENSE) で提供されます。同梱の依存関係には[それぞれのライセンス](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/NOTICE.md)が適用されます。

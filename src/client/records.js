@@ -112,7 +112,7 @@ export function promptFor({ reviewId, items, summary }, budget, t = defaultLabel
   const paged = format(compact)
   if (paged.length <= budget) return paged
   const indexed = instructions + ' ' + t('promptIndex')
-  const outline = indexed + '\n' + JSON.stringify({ summary, items: compact.map(({ quote, ...item }) => item) })
+  const outline = indexed + '\n' + JSON.stringify({ summary, items: compact.map(({ quote: _quote, ...item }) => item) })
   if (outline.length <= budget) return outline
   if (indexed.length <= budget) return indexed
   throw noteError('errBudget')

@@ -1,0 +1,29 @@
+name: Bug report
+description: Report unexpected behavior in Margin Notes.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in any language. This issue is public. Use invented examples only; omit real notes, chats, files, screenshots, paths, logs and secrets.
+        [Report security vulnerabilities privately](https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new).
+  - type: input
+    id: environment
+    attributes:
+      label: Versions and view
+      description: If known, list DSH and Margin Notes versions, UI language and where you selected text (chat, Markdown or source).
+    validations:
+      required: false
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start with a short fictional passage. Which words did you select and which buttons did you use?
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: What did you expect, and what happened instead?
+    validations:
+      required: true

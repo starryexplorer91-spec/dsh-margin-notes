@@ -83,12 +83,12 @@ Les textes longs sont fournis à l’agent par sections. Pour une vérification 
 
 ## Développement et tests
 
-Ces étapes ne sont pas nécessaires pour une installation ordinaire. Le plugin utilise les interfaces de DSH 0.3.0-rc.2. Pour modifier le code source, vous aurez besoin de Node.js 22 ou d’une version ultérieure, ainsi que de npm.
+Ces étapes ne sont pas nécessaires pour une installation ordinaire. Le plugin utilise les interfaces de DSH 0.3.0-rc.2. Pour modifier le code source, vous aurez besoin de Node.js 22.13 ou d’une version ultérieure, ainsi que de npm.
 
 ```sh
 npm ci
-npm test
-npm run build && npm pack
+npm run check
+npm run dist
 ```
 
 Le dépôt contient le client précompilé. Si vous modifiez le code source du client, recompilez-le et incluez les fichiers générés dans votre commit.

@@ -39,3 +39,9 @@ Wähle **Installieren** und dann **Jetzt aktivieren**. Falls DSH dich zum Neusta
 Das Plugin übernimmt die in DSH eingestellte Sprache. Ist sie nicht verfügbar, verwendet es Englisch. Deine Inhalte werden nicht übersetzt.
 
 [Anleitung, Datenschutz und Fehlerbehebung](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.de.md)
+
+## Projekt
+
+[Änderungen](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CHANGELOG.md) · [Mitmachen](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CONTRIBUTING.md) · [Sicherheitsproblem vertraulich melden](https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new)
+
+Der eigene Projektcode steht unter [0BSD](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/LICENSE). Mitgelieferte Abhängigkeiten behalten ihre [Lizenzen](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/NOTICE.md).

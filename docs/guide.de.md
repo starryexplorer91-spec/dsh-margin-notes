@@ -83,12 +83,12 @@ Lange Texte erhält der Agent abschnittsweise. Soll er jeden Abschnitt einzeln p
 
 ## Entwicklung und Tests
 
-Für die normale Installation sind diese Schritte nicht nötig. Das Plugin wurde für die Schnittstellen von DSH 0.3.0-rc.2 entwickelt. Um den Quelltext zu ändern, benötigst du Node.js 22 oder neuer und npm.
+Für die normale Installation sind diese Schritte nicht nötig. Das Plugin wurde für die Schnittstellen von DSH 0.3.0-rc.2 entwickelt. Um den Quelltext zu ändern, benötigst du Node.js 22.13 oder neuer und npm.
 
 ```sh
 npm ci
-npm test
-npm run build && npm pack
+npm run check
+npm run dist
 ```
 
 Das Repository enthält den vorkompilierten Client. Wenn du dessen Quelltext änderst, erstelle den Client neu und nimm die aktualisierten Build-Dateien in denselben Commit auf.

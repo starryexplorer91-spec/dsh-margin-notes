@@ -39,3 +39,9 @@ Open a file on the right and select some text. If **Comment** is missing, switch
 The plugin follows the language selected in DSH and falls back to English. It does not translate your content.
 
 [Usage, privacy and troubleshooting](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.md)
+
+## Project
+
+[Changes](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CHANGELOG.md) · [Contribute](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CONTRIBUTING.md) · [Report a security issue privately](https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new)
+
+Original work is licensed under [0BSD](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/LICENSE). Bundled dependencies keep their own [licenses](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/NOTICE.md).

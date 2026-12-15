@@ -4,6 +4,8 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 const maxBytes = 1024 * 1024
 const oid = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
 const regular = /^100(?:644|755)$/
+// Binary and control bytes are the input we explicitly need to reject.
+// oxlint-disable-next-line no-control-regex
 const nonText = /[\x00-\x08\x0b\x0e-\x1f]|\r(?!\n)/
 const hash = text => createHash('sha256').update(text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')).digest('hex')
 

@@ -83,12 +83,12 @@ O agente recebe textos longos em seções. Se precisar que ele confira cada seç
 
 ## Desenvolvimento e testes
 
-Uma instalação normal dispensa as etapas abaixo. O plugin foi desenvolvido com base nas interfaces do DSH 0.3.0-rc.2. Para modificar o código-fonte, você precisa do Node.js 22 ou superior e do npm.
+Uma instalação normal dispensa as etapas abaixo. O plugin foi desenvolvido com base nas interfaces do DSH 0.3.0-rc.2. Para modificar o código-fonte, você precisa do Node.js 22.13 ou superior e do npm.
 
 ```sh
 npm ci
-npm test
-npm run build && npm pack
+npm run check
+npm run dist
 ```
 
 O repositório inclui o cliente pré-compilado. Depois de alterar o código-fonte do cliente, compile-o novamente e inclua os arquivos gerados no mesmo commit.

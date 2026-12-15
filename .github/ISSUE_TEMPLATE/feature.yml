@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a change to a note or review workflow.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in any language. This issue is public. Use invented examples only; omit real notes, chats, files, screenshots, paths, logs and secrets.
+        [Report security vulnerabilities privately](https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe where you get stuck when commenting or reviewing in DSH.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would help?
+      description: Give an example of what should happen instead. Mention any workaround you have tried.
+    validations:
+      required: true

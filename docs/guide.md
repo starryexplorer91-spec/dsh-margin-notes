@@ -87,12 +87,12 @@ Margin Notes follows the language selected in DSH. English is the fallback. Swit
 
 ## Development and testing
 
-Normal installation needs none of the steps below. The plugin targets the DSH 0.3.0-rc.2 APIs. Developers need Node.js 22 or later and npm.
+Normal installation needs none of the steps below. The plugin targets the DSH 0.3.0-rc.2 APIs. Developers need Node.js 22.13 or later and npm.
 
 ```sh
 npm ci
-npm test
-npm run build && npm pack
+npm run check
+npm run dist
 ```
 
 The repository includes the prebuilt client. Rebuild and commit it whenever you change client code or translations.

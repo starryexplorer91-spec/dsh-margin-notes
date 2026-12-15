@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { build } from 'esbuild'
 import { chromium } from 'playwright-core'
-import { mkdir, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { agent, isolatedHost, releaseFile } from './in-memory.mjs'
 const browser = await chromium.launch({executablePath:process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
@@ -15,7 +15,7 @@ try {
   const recipient = agent('A')
   host.live.set(recipient.id,recipient)
   const page = await browser.newPage({ viewport:{width:868,height:680}, reducedMotion:'reduce' })
-  page.setDefaultTimeout(6000)
+  page.setDefaultTimeout(process.env.CI ? 15000 : 6000)
   // Both halves run their distributed code. Only the session/shell and model
   // are simulated. The test responder can only see a prompt and granted tools.
   await page.exposeFunction('reviewRpc',(route,name,payload)=>
@@ -108,14 +108,11 @@ try {
     await page.mouse.up()
     await page.locator('.mr-point').waitFor()
     latencies.push(await page.evaluate(()=>window.elapsed))
-    if (latencies.length===1) await page.screenshot({path:'.cache/select.png'})
     await page.locator('.mr-point').click()
     await note.waitFor()
   }
-  await mkdir('.cache',{recursive:true})
   await mark('strong')
   await note.fill('西门是否已确认？')
-  await page.screenshot({path:'.cache/compose.png'})
   await click('加入评审')
   await page.getByText('待提交 1',{exact:true}).waitFor()
   assert.equal(await page.evaluate(()=>calls.length),0)
@@ -126,7 +123,6 @@ try {
   await click('加入评审')
   await click('待提交 2')
   await page.getByRole('textbox',{name:'整体说明'}).fill('请逐条核对。')
-  await page.screenshot({path:'.cache/batch.png'})
   await page.getByRole('button',{name:'编辑'}).first().click()
   await note.fill('西门是否最终确认？')
   await note.press('Control+Enter')
@@ -173,7 +169,6 @@ try {
   await page.getByRole('checkbox').nth(1).uncheck()
   await page.locator('dialog .mr-action').click()
   await note.fill('确认开放时间与地点。')
-  await page.screenshot({path:'.cache/chat.png'})
   await click('提交单条');await note.waitFor({state:'hidden'})
   const prompts = await page.evaluate(()=>calls)
   assert.equal(prompts.length,3);assert.ok(prompts.every(p=>p.mode==='queue'))
@@ -221,7 +216,6 @@ try {
     return [...getSelection().getRangeAt(0).getClientRects()].some(r=>
       b.right>r.left && b.left<r.right && b.bottom>r.top && b.top<r.bottom)
   }),false,'button must not cover the selected glyphs')
-  await page.screenshot({path:'.cache/reverse.png'})
   await action.click()
   await note.waitFor()
   assert.equal(await page.locator('.mr-quote .mr-prose').textContent(),expected)

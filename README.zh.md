@@ -39,3 +39,9 @@ https://github.com/starryexplorer91-spec/dsh-margin-notes
 插件会跟随 DSH 的界面语言，不支持的语言会回退到英文。原文、批注和回复保持不变。
 
 [常见问题](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.zh.md) · [共享了哪些内容](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.zh.md#共享了哪些内容) · [开发与测试](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.zh.md#开发与测试)
+
+## 参与项目
+
+[更新记录](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CHANGELOG.md) · [贡献指南](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CONTRIBUTING.md) · [私下报告安全问题](https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new)
+
+项目原创部分采用 [0BSD](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/LICENSE) 许可。打包的依赖保留[各自的许可证](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/NOTICE.md)。

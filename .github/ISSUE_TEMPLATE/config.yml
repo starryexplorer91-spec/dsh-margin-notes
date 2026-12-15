@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability privately
+    url: https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new
+    about: Use a private report instead of posting vulnerability details in an issue.

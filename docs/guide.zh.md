@@ -87,12 +87,12 @@
 
 ## 开发与测试
 
-普通安装不需要以下步骤。插件按 DSH 0.3.0-rc.2 的接口开发。修改源码需要 Node.js 22 或更高版本和 npm。
+普通安装不需要以下步骤。插件按 DSH 0.3.0-rc.2 的接口开发。修改源码需要 Node.js 22.13 或更高版本和 npm。
 
 ```sh
 npm ci
-npm test
-npm run build && npm pack
+npm run check
+npm run dist
 ```
 
 仓库包含预编译的客户端。修改客户端源码后请重新构建，并把更新后的构建结果一起提交。

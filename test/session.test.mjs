@@ -20,7 +20,12 @@ function store(value) {
   return {
     getSnapshot: () => value,
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn) },
-    set(next) { value = next; for (const fn of [...listeners]) fn() },
+    set(next) {
+      value = next
+      // A callback can resubscribe; only notify the original listeners.
+      const snapshot = Array.from(listeners)
+      for (const fn of snapshot) fn()
+    },
     listeners,
   }
 }

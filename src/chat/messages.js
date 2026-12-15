@@ -83,9 +83,9 @@ function assistantBody(blocks) {
         let htmlDepth = 0
         const text = token.children.map(t => {
           if (t.type === 'html_inline') {
-            if (/^<\//.test(t.content)) htmlDepth = Math.max(0, htmlDepth - 1)
+            if (t.content.startsWith('</')) htmlDepth = Math.max(0, htmlDepth - 1)
             else if (/^<br\b/i.test(t.content) && !htmlDepth) return '\n'
-            else if (/^<[a-z]/i.test(t.content) && !/\/>$/.test(t.content) && !/^<(?:br|img|hr|input|wbr)\b/i.test(t.content)) htmlDepth++
+            else if (/^<[a-z]/i.test(t.content) && !t.content.endsWith('/>') && !/^<(?:br|img|hr|input|wbr)\b/i.test(t.content)) htmlDepth++
             return ''
           }
           if (htmlDepth) return ''

@@ -1,9 +1,13 @@
 {
   "name": "dsh-margin-notes",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "engines": { "dsh": "^0.3.0-rc.2" },
   "description": "Comment on selections in DeepSeek Harness documents, code and chats. Send a single note or a batch for review.",
   "private": true,
+  "license": "0BSD",
+  "homepage": "https://github.com/starryexplorer91-spec/dsh-margin-notes#readme",
+  "repository": { "type": "git", "url": "git+https://github.com/starryexplorer91-spec/dsh-margin-notes.git" },
+  "bugs": { "url": "https://github.com/starryexplorer91-spec/dsh-margin-notes/issues" },
   "type": "module",
   "exports": {
     ".": "./index.js",
@@ -22,11 +26,18 @@
     "icon.svg",
     "README.md",
     "src/session/guard.js",
+    "LICENSE",
     "NOTICE.md"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test test/*.test.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "lint": "oxlint --deny-warnings src scripts test index.js",
+    "test:unit": "node --test test/*.test.mjs",
+    "test": "npm run build && npm run test:unit",
+    "check": "npm run lint && npm run build:check && npm run test:unit",
+    "pack:check": "npm run build:check && node scripts/pack.mjs",
+    "dist": "npm run build:check && node scripts/pack.mjs --dist",
     "test:browser": "npm run build && node test/browser.mjs"
   },
   "dsh": {
@@ -56,9 +67,10 @@
   "devDependencies": {
     "esbuild": "0.25.12",
     "fake-indexeddb": "6.2.4",
-    "js-yaml": "4.1.1",
+    "js-yaml": "4.3.3",
     "jsdom": "26.1.0",
-    "markdown-it": "14.1.1",
+    "markdown-it": "14.3.4",
+    "oxlint": "1.96.0",
     "playwright-core": "1.56.1",
     "react": "18.3.1",
     "react-dom": "18.3.1"

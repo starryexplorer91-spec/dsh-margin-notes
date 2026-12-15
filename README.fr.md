@@ -39,3 +39,9 @@ Ouvrez un fichier dans le volet de droite et sélectionnez du texte. Si **Commen
 Le plugin reprend la langue de DSH et utilise l’anglais si cette langue n’est pas prise en charge. Il ne traduit pas votre contenu.
 
 [Utilisation, confidentialité et dépannage](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.fr.md)
+
+## Projet
+
+[Nouveautés](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CHANGELOG.md) · [Contribuer](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/CONTRIBUTING.md) · [Signaler un problème de sécurité en privé](https://github.com/starryexplorer91-spec/dsh-margin-notes/security/advisories/new)
+
+Le code original est sous licence [0BSD](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/LICENSE). Les dépendances intégrées conservent leurs [licences](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/NOTICE.md).
