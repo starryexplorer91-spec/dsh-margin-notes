@@ -86,7 +86,7 @@ test('range only projects human text and visible, completed closing replies', ()
   assert.deepEqual(rows.map(r => r.text), ['问题', '••••', '去西门或南门', '补充'])
   assert.doesNotMatch(JSON.stringify(rows), /NOT-/)
   chat.order.push('missing')
-  assert.throws(() => visibleRows(ctx, chat), /重新选择/)
+  assert.throws(() => visibleRows(ctx, chat), /select again/i)
 })
 
 test('186 messages: exclusions, partial boundaries, history growth and stale identity', () => {
@@ -96,7 +96,7 @@ test('186 messages: exclusions, partial boundaries, history growth and stale ide
   const opts = { from: 1, to: 186, excluded: new Set([56, 100]), clips: new Map([[1, [9, 10]], [186, [0, 1]]]) }
   const selection = makeSelection(rows, opts)
   assert.equal(selection.messages.length, 184)
-  assert.match(selection.text, /^用户 · #1\n头/)
+  assert.match(selection.text, /^User · #1\n头/)
   assert.match(selection.text, /#186\n尾$/)
   assert.doesNotMatch(JSON.stringify(selection), /NOT-/)
   const append = user(187, 'NOT-LATER')
@@ -256,7 +256,7 @@ test('picker only shares the highlighted slice and refuses stale rows', t => {
   chat.nodes.get('node:1').data.content[0].text = 'changed'
   click(button('批注', document.querySelector('dialog')))
   assert.equal(calls.length, 1)
-  assert.match(document.querySelector('dialog [role=alert]').textContent, /重新选择/)
+  assert.match(document.querySelector('dialog [role=alert]').textContent, /select again/i)
 })
 
 test('picker loads earlier history, excludes a middle message and keeps the header action', async t => {
@@ -270,19 +270,38 @@ test('picker loads earlier history, excludes a middle message and keeps the head
   assert.equal(calls[0].selection, undefined)
   assert.equal(typeof calls[0].jump, 'function')
   click(button('选消息'))
-  await act(async () => { button('加载更早消息').click() })
+  await act(async () => { button('Load earlier messages').click() })
   const rows = document.querySelectorAll('dialog li')
   assert.equal(rows.length, 3)
-  click(button('从这条开始', rows[0]))
+  click(button('Start range', rows[0]))
   assert.match(document.querySelector('dialog [role=status]').textContent, /#0/)
-  click(button('到这条结束', rows[2]))
+  click(button('End range', rows[2]))
   click(rows[1].querySelector('input'))
-  click(button('从这条开始', rows[2]))
-  click(button('到这条结束', rows[0]))
+  click(button('Start range', rows[2]))
+  click(button('End range', rows[0]))
   assert.equal(rows[1].querySelector('input').checked, false)
-  assert.match(document.querySelector('dialog [role=status]').textContent, /已选 2 条/)
+  assert.match(document.querySelector('dialog [role=status]').textContent, /Selected: 2/)
   click(button('批注', document.querySelector('dialog')))
   assert.equal(document.querySelector('dialog'), null)
-  assert.equal(calls[1].selection.text, '用户 · #0\n更早\n\n助手 · #2\n西门西门')
+  assert.equal(calls[1].selection.text, 'User · #0\n更早\n\nAssistant · #2\n西门西门')
   assert.doesNotMatch(JSON.stringify(calls[1].selection), /开场/)
+})
+
+test('saved chat clips use their original omission marker and reject a changed passage', () => {
+  const { ctx, chat } = fixture([user(1, 'unavailable reference')])
+  let text = 'after'
+  ctx.uiConversation.userText.createEvaluator = () => () => [
+    { id: 'unknown-reference', data: { text: 'not for export' } }, { id: 'text', data: { text } },
+  ]
+  const current = makeSelection(visibleRows(ctx, chat), { from: 1, to: 1, excluded: new Set(), clips: new Map([[1, [3, 8]]]) })
+  assert.equal(current.text, 'after')
+  assert.equal(current.projection, 2)
+  const start = '〔引用已省略〕'.length
+  const old = { text: 'after', messages: [{ ...current.messages[0], start, end: start + 5 }] }
+  assert.ok(stillSelected(ctx, chat, old))
+  assert.ok(stillSelected(ctx, chat, current))
+  assert.equal(stillSelected(ctx, chat, { ...current, projection: 3 }), false)
+  text = 'other'
+  assert.equal(stillSelected(ctx, chat, old), false)
+  assert.equal(stillSelected(ctx, chat, current), false)
 })

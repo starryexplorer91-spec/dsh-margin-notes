@@ -175,12 +175,12 @@ test('pending follow-up is not hidden behind a read answer, and cannot bypass a 
     row.drafts.push(pending)
   })
   const app = controller(t, {}, db)
-  await assert.rejects(app.submit({ source: file, sessionId: 'a', drafts: [pending] }), /先重开/)
+  await assert.rejects(app.submit({ source: file, sessionId: 'a', drafts: [pending] }), { labelKey: 'errResolved' })
   const row = await db.access(keyOf(file))
   assert.equal(row.drafts.at(-1).pending, undefined)
   acknowledge(row, 'd', [], false)
   row.drafts.at(-1).pending = 'round-2'
-  assert.throws(() => acknowledge(row, 'd', [], true), /正在提交/)
+  assert.throws(() => acknowledge(row, 'd', [], true), { labelKey: 'errPending' })
   row.batches.push({ ...batch, id: 'round-2', createdAt: Date.now() + 1000 })
   row.threads[0].entries.push({ itemId: 'next', text: pending.text, batchId: 'round-2', replies: [] })
   const item = summarize(file, row).items[0]

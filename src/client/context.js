@@ -1,3 +1,4 @@
+import { noteError } from './errors.js'
 import { keyOf, size } from './records.js'
 
 const ttl = 30 * 86400000
@@ -54,18 +55,18 @@ export function setHistoryChoice(row, drafts, omit) {
 // serialized preview. The controller re-derives it inside the IndexedDB write.
 export function permitHistory(plan, confirmed = false) {
   if (!plan?.count) return
-  if (plan.different && !confirmed) throw Error('请先确认要分享给新接收者的讨论。')
+  if (plan.different && !confirmed) throw noteError('errConfirm')
   return JSON.stringify(plan)
 }
 
 export function checkHistory(permit, row, source, drafts, target, sessionId) {
   if (!permit) return
   if (drafts.some(d => row.drafts.find(item => item.id === d.id)?.omitHistory)) {
-    throw Error('共享选项已变化，请重新核对。')
+    throw noteError('errChanged')
   }
   const current = historyPlan(row, source, drafts, target, sessionId)
   if (permit !== JSON.stringify(current) || !current.count || new Set(drafts.map(d => d.id)).size !== drafts.length) {
-    throw Error('讨论或接收者已变化，请重新核对共享内容。')
+    throw noteError('errChanged')
   }
   return new Map(current.pieces.map(p => [p.id, p.history]))
 }

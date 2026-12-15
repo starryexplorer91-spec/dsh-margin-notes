@@ -58,7 +58,12 @@ try {
       const nodes=new Map(['西门已改为南门。','这条不要发。','星期六开放。'].map((text,seq)=>['m'+seq,{
         key:'m'+seq,target:'chat',visibility:'visible',kind:'user',data:{seq,messageId:'mid'+seq,
           source:{kind:'user'},content:[{type:'text',text}]}}]))
-      const ctx={effect:fn=>fn(),slots:{inject:(n,fn)=>fn(),register:({name,key},View)=>{slots[key||name]=View;return ()=>{}}},
+      // This suite exercises the Chinese UI explicitly, not the no-service fallback.
+      const locale = { ...store({ active: 'zh' }),
+        register(ns, dictionaries) { this.dictionary = dictionaries.zh; return () => {} },
+        bind() { return (key, params) => this.dictionary[key].replace(/\{(\w+)\}/g, (token, name) => params?.[name] ?? token) },
+      }
+      const ctx={locale,effect:fn=>fn(),slots:{inject:(n,fn)=>fn(),register:({name,key},View)=>{slots[key||name]=View;return ()=>{}}},
         sidebarRight:{mounted:store('A'),active:()=>tab,commandTarget:()=>({tabId:tab.id,navigationRevision:tab.navigation.revision}),
           isTargetCurrent:target=>tab.navigation.revision===target.navigationRevision,
           openResource(address) {

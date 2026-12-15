@@ -49,7 +49,7 @@ test('long selections are references, not silently clipped prompts; private cont
   assert.doesNotMatch(prompt, /文文/)
   assert.equal(review.items[0].quote.length, 80000)
   assert.doesNotMatch(JSON.stringify(review), /PRIVATE|secret/)
-  assert.throws(() => promptFor(review, 12), /余量/)
+  assert.throws(() => promptFor(review, 12), { labelKey: 'errBudget' })
   assert.throws(() => envelope(source, [draft('note', '字'.repeat(360000))]), /1 MiB/)
   assert.throws(() => envelope(source, Array.from({length:81},(_,i) => draft(i))), /80/)
 })
@@ -94,7 +94,7 @@ test('known failures restore drafts, uncertain accept never duplicates send, thr
   assert.ok(!app.record(source).drafts[0].pending)
   assert.equal(logs.at(-1)[0],'revoke')
   transport.send = async (...args) => { await send(...args); throw Object.assign(Error(), {uncertain:true}) }
-  await Promise.all([app.submit(input([d])), assert.rejects(app.submit(input([d])),/正在提交/)])
+  await Promise.all([app.submit(input([d])), assert.rejects(app.submit(input([d])),{ labelKey: 'errBusy' })])
   assert.equal(app.record(source).drafts.length,0)
   assert.equal(logs.filter(r=>r[0]==='send').length,1)
   const b = app.record(source).batches[0]
@@ -115,11 +115,11 @@ test('near-full session, concurrent edits, no grant before validation and no sto
   const d = draft('saved')
   await Promise.all(['other','saved'].map(id=>app.change(source,row=>putDraft(row,draft(id)))))
   transport.budget=()=>0
-  await assert.rejects(app.submit(input([d])),/余量/)
+  await assert.rejects(app.submit(input([d])),{ labelKey: 'errBudget' })
   assert.equal(logs.length,1)
   const row = await db.access(keyOf(source))
   assert.equal(row.drafts.length,2)
   assert.equal(row.batches.length,0)
   assert.equal(receive(row,'unknown',{}),false)
-  await assert.rejects(app.submit(input([{...d, text:'stale'}])),/修改/)
+  await assert.rejects(app.submit(input([{...d, text:'stale'}])),{ labelKey: 'errDraft' })
 })

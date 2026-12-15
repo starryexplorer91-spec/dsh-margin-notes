@@ -5,8 +5,8 @@
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: margin-review
-        name: 临时评审
-        description: 只读选中的材料并逐条回帖，不提供文件或命令工具。
+        name: Temporary reviewer
+        description: Review the selected passages and reply to each note, without access to file or command tools.
         order: 90
         plugins:
           - id: persona

@@ -1,8 +1,7 @@
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { access, makeSelection, STALE, stillSelected, tooLong, visibleRows } from './messages.js'
-import { zh } from './labels.js'
-
-const fallback = (key, params) => zh[key].replace('{n}', params?.n ?? '')
+import { defaultLabel } from '../client/labels.js'
+import { messageLabel } from '../client/location.js'
 
 function readPage(ctx, id, binding) {
   const current = access(ctx, id, binding)
@@ -12,15 +11,15 @@ function readPage(ctx, id, binding) {
 
 // Checkboxes are independent, even outside the last range. Adapt only the selected
 // rows to the projection so loading history never adds an unchecked message.
-function project(rows, choices, clips) {
+function project(rows, choices, clips, t) {
   const chosen = rows.filter(row => choices.get(row.seq))
   if (!chosen.length) return null
-  return makeSelection(chosen, { from: chosen[0].seq, to: chosen.at(-1).seq, excluded: new Set(), clips })
+  return makeSelection(chosen, { from: chosen[0].seq, to: chosen.at(-1).seq, excluded: new Set(), clips }, t)
 }
 
 function Message({ row, checked, toggleCheck, anchor, choose, clip, setClip, expanded, toggle, t }) {
   const { seq, text } = row
-  const label = t(row.role === 'user' ? 'pickerUser' : 'pickerAssistant') + ' · #' + seq
+  const label = messageLabel(row, t)
   const shown = clip ? text.slice(...clip) : text
   const preview = shown.length > 120 ? shown.slice(0, 120) + '…' : shown
   return <li data-included={checked} data-anchor={anchor === seq}>
@@ -52,7 +51,7 @@ function Message({ row, checked, toggleCheck, anchor, choose, clip, setClip, exp
   </li>
 }
 
-export function Picker({ ctx, binding, ChatAction, action, rect, dismiss, t = fallback }) {
+export function Picker({ ctx, binding, ChatAction, action, rect, dismiss, t = defaultLabel }) {
   const { sessionId: id } = action
   const ref = useRef(null)
   const list = useRef(null), prepend = useRef(null)
@@ -66,7 +65,11 @@ export function Picker({ ctx, binding, ChatAction, action, rect, dismiss, t = fa
   const [expanded, setExpanded] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const selection = useMemo(() => page && project(page.rows, choices, clips), [page, choices, clips])
+  // DSH binds t once; compare the role labels to rebuild only the projection,
+  // never the user’s checkboxes or excerpt offsets, after a language change.
+  const user = t('pickerUser'), assistant = t('pickerAssistant')
+  const selection = useMemo(() => page && project(page.rows, choices, clips, t),
+    [page, choices, clips, t, user, assistant])
   const count = [...choices.values()].filter(Boolean).length
   const oversized = selection && tooLong(selection.text)
 

@@ -1,3 +1,4 @@
+import { noteError } from '../client/errors.js'
 import { inlineBudget } from './budget.js'
 import { receipt } from './receipt.js'
 
@@ -14,9 +15,6 @@ const GUARDED_PLUGINS = `- id: persona
 - id: margin-guard
   name: dsh-margin-notes/guard`
 
-const UNAVAILABLE = '目标会话不可用、权限不足或已移出当前工作区，请重新选择。'
-const UNSAFE = '无法验证临时评审的隔离预设，未投递。'
-const UNKNOWN = '无法确认是否已入队，请核对原请求，不要重复提交。'
 const SOURCE = 'marginNotes'
 
 async function validPreset(ctx) {
@@ -34,7 +32,7 @@ async function validPreset(ctx) {
 function assertOpen(binding, id) {
   const state = binding.session.getSnapshot()
   if (binding.sessionId !== id || state.sessionId !== id || state.removed || state.subagent || state.openState !== 'open') {
-    throw new Error(UNAVAILABLE)
+    throw noteError('errTarget')
   }
 }
 
@@ -131,7 +129,7 @@ export function createTransport(ctx) {
         off()
         signal.removeEventListener('abort', finish)
         if (workspace(id)?.workspaceId === group.workspaceId) resolve()
-        else reject(new Error(UNAVAILABLE))
+        else reject(noteError('errTarget'))
       }
       const off = workspaces.list.subscribe(() => { if (workspace(id)) finish() })
       const timer = setTimeout(finish, 3000)
@@ -146,21 +144,21 @@ export function createTransport(ctx) {
 
   async function prepare(target, currentSessionId) {
     const group = workspace(currentSessionId)
-    if (!group) throw new Error(UNAVAILABLE)
+    if (!group) throw noteError('errTarget')
     const fresh = target === 'temporary'
     let id = target === 'current' ? currentSessionId : target
     if (fresh) {
-      if (!await temporaryAvailable(currentSessionId)) throw new Error(UNSAFE)
+      if (!await temporaryAvailable(currentSessionId)) throw noteError('errRestricted')
       const prior = new Set(sessions.list.getSnapshot().ids)
       // No sessionId: never reuse a blank interactive Session. No fork, model
       // change, navigation or retry on error, including a missing receipt.
       id = await sessions.create({ workspaceId: group.workspaceId, agentPreset: PRESET })
       signal.throwIfAborted()
-      if (!id || prior.has(id)) throw new Error(UNSAFE)
+      if (!id || prior.has(id)) throw noteError('errRestricted')
       await waitForMembership(id, group)
     }
     const allowBlank = fresh || id === currentSessionId
-    if (!available(id, group, allowBlank)) throw new Error(UNAVAILABLE)
+    if (!available(id, group, allowBlank)) throw noteError('errTarget')
     const expectedReviewer = fresh || isReviewer(id)
     // Keep this exact generation alive across budgeting, the Host grant and
     // inbox admission. Inactive recipients have no other UI reference.
@@ -171,13 +169,13 @@ export function createTransport(ctx) {
       assertOpen(binding, id)
       const preset = projection(id, 'agentPreset')
       if ((expectedReviewer && preset !== PRESET) || (preset === PRESET && !await validPreset(ctx))) {
-        throw new Error(UNSAFE)
+        throw noteError('errRestricted')
       }
       if (!available(id, group, allowBlank) || workspace(currentSessionId)?.workspaceId !== group.workspaceId
         || (fresh && !binding.session.getSnapshot().blank) || projection(id, 'agentPreset') !== preset) {
-        throw new Error(UNAVAILABLE)
+        throw noteError('errTarget')
       }
-      if (plans.has(id)) throw new Error('此会话已有另一轮评审正在准备，请稍后再试。')
+      if (plans.has(id)) throw noteError('errPrepare')
       plans.set(id, { currentSessionId, workspaceId: group.workspaceId, preset, fresh, ref, binding })
       return id
     } catch (error) {
@@ -188,24 +186,24 @@ export function createTransport(ctx) {
 
   async function send(id, text, onRequest) {
     const plan = plans.get(id)
-    if (!plan) throw new Error('请确认接收会话和批注内容。')
+    if (!plan) throw noteError('errReview')
     plans.delete(id)
     const validate = () => {
       const group = workspace(plan.currentSessionId)
       if (!group || group.workspaceId !== plan.workspaceId || !available(id, group, plan.fresh || id === plan.currentSessionId)) {
-        throw new Error(UNAVAILABLE)
+        throw noteError('errTarget')
       }
     }
     try {
-      if (!text?.trim()) throw new Error('请确认接收会话和批注内容。')
+      if (!text?.trim()) throw noteError('errReview')
       validate()
       const { binding } = plan
       const { session, eventSource } = binding
-      if (plan.preset === PRESET && !await validPreset(ctx)) throw new Error(UNSAFE)
+      if (plan.preset === PRESET && !await validPreset(ctx)) throw noteError('errRestricted')
       validate()
       assertOpen(binding, id)
-      if (plan.preset !== projection(id, 'agentPreset') || (plan.fresh && !session.getSnapshot().blank)) throw new Error(UNSAFE)
-      if (text.length > budget(id)) throw new Error('接收会话余量不足，请缩小引用或更换接收者。')
+      if (plan.preset !== projection(id, 'agentPreset') || (plan.fresh && !session.getSnapshot().blank)) throw noteError('errRestricted')
+      if (text.length > budget(id)) throw noteError('errBudget')
       const start = eventSource.getSnapshot().entries.findLast(entry => entry.type === 'event')?.event.seq ?? -1
       let accepted
       const acceptance = new Promise(resolve => { accepted = resolve })
@@ -235,9 +233,9 @@ export function createTransport(ctx) {
       const code = result?.error?.code ?? ''
       if (code.startsWith('session/') || ['remote-access/denied', 'gateway/bad-request', 'gateway/invocation-unavailable'].includes(code)) {
         pending.delete(requestId)
-        throw new Error(`DSH 拒绝评审投递（${code}）。`)
+        throw noteError('errBlocked', { code })
       }
-      throw Object.assign(new Error(UNKNOWN), { uncertain: true, requestId })
+      throw Object.assign(noteError('unconfirmed'), { uncertain: true, requestId })
     } finally { plan.ref.release() }
   }
 

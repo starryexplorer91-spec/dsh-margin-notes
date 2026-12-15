@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Margin notes",
-    "description": "Comment on documents, code and chats. In Notes, read replies and preview or exclude this discussion’s Q&A before switching agents. Git can show changes and help locate quotes in accessible tracked files. Drafts, read and resolution states stay in this browser."
+    "title": "Margin Notes",
+    "description": "Select text in a document, code file or chat and comment on it. Open Notes to read replies or check what you share when switching agents. Git can show changes to tracked files. Drafts and read status stay in this browser."
   }
 }

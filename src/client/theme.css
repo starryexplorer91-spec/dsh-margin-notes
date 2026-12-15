@@ -49,7 +49,8 @@
 .mr-bar { flex: none; justify-content: flex-end; flex-wrap: wrap; }
 .mr-bar:has(button) { padding: 2px 8px; border-block-end: 1px solid var(--mr-edge); }
 .mr-pair { justify-content: space-between; }
-.mr-end { flex-shrink: 0; justify-content: flex-end; }
+.mr-end { flex-shrink: 0; justify-content: flex-end; flex-wrap: wrap; max-width: 100%; }
+.mr-panel button:where(:not(.mr-ellipsis)) { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 .mr-ellipsis { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Popover chrome stays neutral. The accent is reserved for unread and focus. */
@@ -113,7 +114,7 @@
 .mr-ui .mr-resolve { flex: none; font-weight: 500; color: var(--mr-fg); }
 .mr-inbox-tools, .mr-thread-actions { flex-wrap: wrap; border-block-start: 1px solid var(--mr-edge); }
 .mr-panel .mr-inbox-tools { padding: 7px 8px; }
-.mr-inbox-tools .mr-end { flex-wrap: wrap; max-width: 100%; justify-content: flex-start; }
+.mr-inbox-tools .mr-end { justify-content: flex-start; }
 .mr-inbox-tools .mr-pick { color: var(--mr-fg); margin-inline-start: auto; }
 .mr-ui .mr-link { display: block; text-align: start; padding-inline: 3px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--dsw-alias-border-l4, GrayText); }
 .mr-item { padding-block: 8px; }
@@ -183,7 +184,6 @@
   .mr-target { flex-basis: 100%; }
   .mr-tabs { gap: 2px; padding-inline: 6px; }
   .mr-panel > header, .mr-panel > footer, .mr-scroll { padding-inline: 10px; }
-  .mr-actions .mr-end, .mr-thread-actions .mr-end { flex-wrap: wrap; max-width: 100%; }
 }
 @media (pointer: coarse) {
   .mr-panel button, .mr-panel select, .mr-ui.mr-point { min-height: 38px; }

@@ -1,10 +1,11 @@
+import { defaultLabel } from './labels.js'
 import { keyOf, summaryText, unreadKeys, isUnread } from './records.js'
 
 // Source identities are local IndexedDB keys. Never use the recipient as the
 // origin of a discussion, or send the source path or chat title to the Host.
 export function sourceFor(key) {
   const [kind, id] = JSON.parse(key)
-  if (kind === 'chat') return { kind, key: id, sessionId: id, label: '聊天记录' }
+  if (kind === 'chat') return { kind, key: id, sessionId: id, label: defaultLabel('sourceLabel') }
   return { kind, key: id, path: id, label: id.split(/[\\/]/).pop() }
 }
 

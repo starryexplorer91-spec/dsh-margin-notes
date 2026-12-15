@@ -1,14 +1,13 @@
+import { defaultLabel } from '../client/labels.js'
+import { displayLocation, messageLabel } from '../client/location.js'
 import MarkdownIt from 'markdown-it'
 
 export const LIMIT = 1024 * 1024
-export const TOO_LONG = '引文超过 1 MiB，请缩小范围或分开批注。'
-export const STALE = '消息发生变化或已不可用，请重新选择。'
-export const roleName = role => role === 'user' ? '用户' : '助手'
-export const label = message => roleName(message.role) + ' · #' + message.seq
+export const STALE = defaultLabel('pickerStale')
 
 // A title may itself be an excerpt of an unselected message.
-export function chatSource(id) {
-  return { kind: 'chat', key: id, sessionId: id, label: '聊天记录' }
+export function chatSource(id, t = defaultLabel) {
+  return { kind: 'chat', key: id, sessionId: id, label: t('sourceLabel') }
 }
 
 export function tooLong(text) {
@@ -53,7 +52,7 @@ export function messageRef(node) {
 
 // Use the same transformations as the host's UserText: in particular, never
 // recover raw credentials, reference paths or metadata from presentation nodes.
-function userBody(data, evaluate) {
+function userBody(data, evaluate, omitted) {
   const text = data.content.filter(b => b?.type === 'text' && typeof b.text === 'string' && !b.hidden && b.visibility !== 'hidden')
     .map(b => b.text).join('')
   if (!text) return ''
@@ -64,7 +63,7 @@ function userBody(data, evaluate) {
       case 'secret': return part.data.masked
       case 'quote': return part.data.text
       case 'session': case 'file': case 'folder': return part.data.label
-      default: return '〔引用已省略〕'
+      default: return omitted
     }
   }).join('')
 }
@@ -101,10 +100,10 @@ function assistantBody(blocks) {
   return parts.join('\n')
 }
 
-export function displayBody(node, evaluate) {
+export function displayBody(node, evaluate, omitted = '〔…〕') {
   const text = node.kind === 'assistant-step'
     ? assistantBody(node.data.finalNode.blocks)
-    : userBody(node.data, evaluate)
+    : userBody(node.data, evaluate, omitted)
   // Keep offsets compatible with a browser's read-only textarea.
   return text.replace(/\r\n?/g, '\n')
 }
@@ -135,7 +134,7 @@ export function sameRef(left, right) {
 
 // Quote offsets are in selection.text; start/end are in the projected message.
 // Only the included substrings survive this boundary, never the full row objects.
-export function makeSelection(rows, { from, to, excluded, clips }) {
+export function makeSelection(rows, { from, to, excluded, clips }, t = defaultLabel) {
   if (from == null || to == null) return null
   const chosen = rows.filter(r => r.seq >= from && r.seq <= to && !excluded.has(r.seq))
   if (!chosen.length) return null
@@ -147,21 +146,24 @@ export function makeSelection(rows, { from, to, excluded, clips }) {
     const excerpt = body.slice(start, end)
     if (!excerpt.trim()) return null
     const ref = { messageId, nodeKey, role, seq, start, end }
-    if (chosen.length > 1) text += (text ? '\n\n' : '') + label(ref) + '\n'
+    if (chosen.length > 1) text += (text ? '\n\n' : '') + messageLabel(ref, t) + '\n'
     const quoteStart = text.length
     text += excerpt
     messages.push({ ...ref, quoteStart, quoteEnd: text.length })
   }
-  const location = chosen.length === 1 ? label(chosen[0])
-    : '消息 #' + chosen[0].seq + '–#' + chosen.at(-1).seq + ' · ' + chosen.length + ' 条'
-  return { text, location, messages }
+  const location = displayLocation(t, { messages })
+  return { text, location, messages, projection: 2 }
 }
 
 export function stillSelected(ctx, chat, selection) {
   const evaluate = ctx.uiConversation.userText.createEvaluator()
+  // Excerpts predating projection 2 used a longer omission marker. Verify
+  // against the original projection, never a looser text search or the raw data.
+  if (selection.projection != null && selection.projection !== 2) return false
+  const omitted = selection.projection === 2 ? '〔…〕' : '〔引用已省略〕'
   return selection.messages.every(ref => {
     const node = chat.nodes.get(ref.nodeKey)
     if (!sameRef(messageRef(node), ref)) return false
-    return displayBody(node, evaluate).slice(ref.start, ref.end) === selection.text.slice(ref.quoteStart, ref.quoteEnd)
+    return displayBody(node, evaluate, omitted).slice(ref.start, ref.end) === selection.text.slice(ref.quoteStart, ref.quoteEnd)
   })
 }

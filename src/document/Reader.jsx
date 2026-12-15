@@ -1,3 +1,4 @@
+import { displayLocation } from '../client/location.js'
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Page, markdownText } from './render.jsx'
 import { gitLocation } from './git.js'
@@ -124,7 +125,7 @@ export function Reader({ host, view, t, select, marks = empty, focus, open, acti
       return <button type="button" key={mark.id} className="mn-doc-pin" data-state={kind} data-number={mark.number}
         data-unread={mark.unread || undefined} data-pending={mark.pending || undefined}
         style={{ top: badgeTop, left: gutter }} onClick={() => open(mark.id)}
-        aria-label={label} title={label + ' · ' + mark.selection.location} />
+        aria-label={label} title={label + ' · ' + displayLocation(t, mark.selection)} />
     })}
     {warning && <p className="mn-doc-note" role="status">{t('docRange')}</p>}
     {!!missing.length && <div className="mn-doc-note" role="status">

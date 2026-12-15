@@ -1,5 +1,4 @@
 import { quoteRange } from './text.js'
-import { zh } from './labels.js'
 
 // A collapsed range gives the actual visual caret for bidi and wrapped text.
 // Safari can return no caret box at element boundaries: use the corresponding
@@ -45,7 +44,7 @@ export function watchSelection(getIndex, scrollport, select, warn) {
     const inside = root.contains(range.startContainer)
     const endsInside = root.contains(range.endContainer)
     if (inside !== endsInside) {
-      warn(zh.docRange)
+      warn('docRange')
       return hide()
     }
     const quote = quoteRange(getIndex(), range)

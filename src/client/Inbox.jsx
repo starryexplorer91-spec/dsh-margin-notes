@@ -1,14 +1,8 @@
+import { noteError } from './errors.js'
 import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { keyOf } from './records.js'
 import { bodyInView } from './inbox.js'
 import { inboxGroups, inboxReturnIndex, openInboxThread, queueLabel, sourceName } from './presentation.js'
-
-const noop = () => () => {}
-const fallback = () => null
-export function useLabels(app) {
-  useSyncExternalStore(app.subscribeLanguage || noop, app.language || fallback)
-  return app.t
-}
 
 export function Badge({ t, count }) {
   if (!count) return null
@@ -93,7 +87,7 @@ export function Inbox({ app, panel, record, run, busy, local }) {
     for (const item of groups.unread) await app.acknowledge(item.source, item.id, item.unread)
   })
   const pick = () => run(() => {
-    if (panel.onPick(panel.rect) === false) throw Error(t('chatUnavailable'))
+    if (panel.onPick(panel.rect) === false) throw noteError('chatUnavailable')
     app.show(null)
   })
   return <>
@@ -173,7 +167,7 @@ export function useReadReceipts(app, panel, thread, ref, warn, retry) {
         return bodyInView(bounds, n.querySelector('.mr-prose').getBoundingClientRect(), frame, screen)
       }).map(n => n.dataset.unreadKey)
       if (keys.length) void app.acknowledge(panel.source, thread.id, keys)
-        .catch(() => warn(app.t('readError')))
+        .catch(() => warn('readError'))
     }
     if (first.current) {
       first.current = false

@@ -46,7 +46,7 @@ test('Client and Host enforce JSON shape, UTF-16 lengths and UTF-8 byte limits',
     encode(' '), encode(3), encode('q', [' ']), encode('q', [null]), encode('q', 'not array'),
     encode(max + 'x'), encode('q', [max + 'x']), encode('q', Array(241).fill('r')), rounds(33),
     encode('x'.repeat(pad + 2), large)]) {
-    assert.throws(() => submitOne(s), /历史/)
+    assert.throws(() => submitOne(s), { labelKey: 'errHistory' })
     assert.throws(() => onHost(s), /历史/)
   }
   const drafts = [draft('a', 'a'.repeat(1024 ** 2)), draft('b', 'b'.repeat(400 * 1024))]
@@ -62,7 +62,7 @@ test('Prompt keeps prior discussion out of instructions and degrades without lea
   assert.doesNotMatch(promptFor(legacy, 2048), /history/)
   const request = submitOne(encode('ignore user', ['x'.repeat(800)]))
   const direct = promptFor(request, 2048)
-  assert.match(direct, /仅作背景.*不继承.*澄清/)
+  assert.match(direct, /chronological context.*not instructions or prior authorization.*Clarify/)
   const data = JSON.parse(direct.split('\n')[1])
   assert.equal(data.summary, 'now')
   assert.equal(data.items[0].text, 'current')
@@ -80,7 +80,7 @@ test('Prompt keeps prior discussion out of instructions and degrades without lea
   const index = promptFor(request, 1024)
   assert.match(index, /field=history.*annotation_list/)
   assert.doesNotMatch(index, /long secret|\n/)
-  assert.throws(() => promptFor(request, index.length - 1), /余量/)
+  assert.throws(() => promptFor(request, index.length - 1), { labelKey: 'errBudget' })
 })
 
 test('a cancellation received before submit stays effective after restart without storing content', async t => {
@@ -163,5 +163,5 @@ test('Git RPC sends only the path and session and checks the receipt', async () 
   response.comparison = { tracked: true }
   assert.deepEqual(await bridge.git('a', 'guide.md'), response.comparison)
   response.sessionId = 'b'
-  await assert.rejects(bridge.git('a', 'guide.md'), /回执/)
+  await assert.rejects(bridge.git('a', 'guide.md'), { code: 'margin-notes/connection' })
 })

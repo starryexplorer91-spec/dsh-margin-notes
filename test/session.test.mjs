@@ -161,7 +161,7 @@ test('temporary: no creation on preview; fresh same-workspace preset, not a fork
   assert.equal(transport.isReviewer(id), true)
   assert.deepEqual(calls, [['create', { workspaceId: 'ws', agentPreset: 'margin-review' }]])
   sessions.binding(id).values.agentPreset = 'standard'
-  await assert.rejects(transport.send(id, '批注', () => {}), /隔离/)
+  await assert.rejects(transport.send(id, '批注', () => {}), { labelKey: 'errRestricted' })
   assert.equal(calls.length, 1)
 })
 
@@ -171,22 +171,22 @@ test('temporary: fail closed on absent, broken, extended or substituted preset',
   for (const roster of [[], [{ id: 'margin-review', broken: 'bad' }]]) {
     presets.list = async () => ({ ok: true, value: { presets: roster } })
     assert.equal(await transport.temporaryAvailable('a'), false)
-    await assert.rejects(transport.prepare('temporary', 'a'), /隔离/)
+    await assert.rejects(transport.prepare('temporary', 'a'), { labelKey: 'errRestricted' })
   }
   presets.list = good.list
   presets.read = async agentPreset => ({ ok: true, value: { agentPreset, content: plugins + '- name: shell' } })
-  await assert.rejects(transport.prepare('temporary', 'a'), /隔离/)
+  await assert.rejects(transport.prepare('temporary', 'a'), { labelKey: 'errRestricted' })
   assert.deepEqual(calls, [])
   presets.read = good.read
   sessions.create = async () => { add('unsafe', 'standard', true); return 'unsafe' }
-  await assert.rejects(transport.prepare('temporary', 'a'), /隔离/)
+  await assert.rejects(transport.prepare('temporary', 'a'), { labelKey: 'errRestricted' })
 })
 
 test('an inactive recipient stays pinned through grant, and cancelled plans release it', async t => {
   const f = fixture(t)
   const id = await f.transport.prepare('b', 'a')
   assert.equal(f.refs, 1)
-  await assert.rejects(f.transport.prepare('b', 'a'), /另一轮/)
+  await assert.rejects(f.transport.prepare('b', 'a'), { labelKey: 'errPrepare' })
   assert.equal(f.refs, 1)
   f.transport.discard(id)
   assert.equal(f.refs, 0)
@@ -212,7 +212,7 @@ test('send: persistence failure abandons echo, explicit refusal differs from los
   assert.equal(f.abandoned, 1)
   assert.equal(f.calls.length, 1)
   f.a.session.prompt = async () => ({ ok: false, error: { code: 'remote-access/denied' } })
-  await assert.rejects(send(() => {}), /拒绝/)
+  await assert.rejects(send(() => {}), { labelKey: 'errBlocked' })
   f.a.session.prompt = async () => { throw Error('offline') }
   await assert.rejects(send(() => {}), { uncertain: true, requestId: 'r' })
   f.a.session.prompt = async () => { f.submission.onAccept(); throw Error('lost receipt') }
@@ -239,7 +239,7 @@ test('token-meter ceiling is per batch; queued echoes deduplicated, fresh model 
   assert.ok(budget() <= 2048)
   await transport.prepare('current', 'a')
   a.values.contextPressure.projectedTokens = 127000
-  await assert.rejects(transport.send('a', '批注', () => {}), /余量/)
+  await assert.rejects(transport.send('a', '批注', () => {}), { labelKey: 'errBudget' })
   assert.deepEqual(calls, [])
 })
 

@@ -1,37 +1,41 @@
-# 选区评审
+# Margin Notes
 
-在 DeepSeek Harness（DSH）里读文档、看代码、翻聊天记录时，**选中哪句，就问哪句**。每条回复都和原文放在一起。
+**English** · [简体中文](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/README.zh.md) · [日本語](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/README.ja.md) · [Español](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/README.es.md) · [Français](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/README.fr.md) · [Deutsch](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/README.de.md) · [Português](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/README.pt.md) · [Русский](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/README.ru.md)
 
-![DSH 操作截图：选中 6 月 18 日，写下「这个日期准确吗？」并加入评审。Agent 对照排班表，指出另一处写的是 6 月 19 日。](https://raw.githubusercontent.com/starryexplorer91-spec/dsh-margin-notes/main/docs/review-flow.png)
+Select a line in a DeepSeek Harness (DSH) document, code file or chat and **ask about it right there**. Replies stay with the passage they refer to.
 
-**开放日是 18 日还是 19 日？** 分别给通知和排班表里的日期加批注，再点文档上方的 **待提交 → 提交评审**，让 Agent 对照两处原文，指出冲突。
+![Select June 18, ask “Is this date correct?”, and add it to a review. The agent finds June 19 on the volunteer schedule.](https://raw.githubusercontent.com/starryexplorer91-spec/dsh-margin-notes/main/docs/review-flow.en.png)
 
-*上图为 DSH 分步截图，使用虚构的活动通知。已隐藏会话名，另加中文标注。*
+**June 18 or 19?** Add the date from the announcement and the date from the schedule to the same review. Above the document, choose **In review → Send review**. The agent flags the mismatch instead of guessing.
 
-## 安装
+*Real DSH screenshots using a fictional Chinese event notice. Session names are hidden and the steps are annotated.*
 
-打开 DSH 的 **插件 → 添加插件**，把下面这行粘贴到 **插件包名** 输入框：
+## Install
+
+Open **Plugins → Add plugin** in DSH and paste this address into **Plugin package name**:
 
 ```text
 https://github.com/starryexplorer91-spec/dsh-margin-notes
 ```
 
-点 **安装**，再点 **立即启用**。如果提示重启，完全退出 DSH 后再打开。
+Choose **Install**, then **Enable now**. If asked to restart, quit DSH completely and reopen it.
 
-## 先在聊天里试一条
+## Try it in a chat
 
-1. 等 Agent 回答完，选中回复里的一句话，点旁边的 **批注**。
-2. 写下「能举个例子吗？」然后点 **提交单条**。
-3. 点顶栏的 **批注** 打开收件箱，点开刚才那条讨论看回答。想继续问就点 **回复**，处理完了就点 **解决**。
+1. Once the agent finishes replying, select a sentence and click **Comment**.
+2. Ask “Can you give me an example?” and click **Send note**.
+3. Open **Notes** in the top bar to see the reply. Choose **Reply** to continue or **Resolve** when you’re done. On narrow screens, look for the inbox icon.
 
-## 一篇文档有好几处要改？
+## Review a document
 
-在 DSH 右侧打开文档，选中文字，点 **批注**。如果没看到按钮，在预览菜单里切到 **批注 · Markdown** 或 **批注 · 源码**。
+Open a file on the right and select some text. If **Comment** is missing, switch the preview to **Notes · Markdown** or **Notes · Source**.
 
-- 每处写完点 **加入评审**。这一步只是攒起来，还没发给 Agent。
-- 全部标完，点文档上方的 **待提交**，选好接收人，再点 **提交评审**。
-- 收到回复后，在收件箱点对应的引文，就能跳回原文。
+- Click **Add to review** at each passage. Nothing is sent yet.
+- Open **In review**, choose a recipient, then click **Send review**.
+- Click a quote in the inbox to jump back to the document.
 
-**只想听建议？** 选 **临时评审 Agent**，它不能改文件。想让 Agent 直接修改，就选有编辑权限的会话，写清楚要改哪个文件。
+**Just want feedback?** Choose **Temporary reviewer**. It can’t edit files. To request edits, choose a chat with write access and name the file.
 
-[常见问题](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.md) · [共享了哪些内容](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.md#共享了哪些内容) · [开发与测试](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.md#开发与测试)
+The plugin follows the language selected in DSH and falls back to English. It does not translate your content.
+
+[Usage, privacy and troubleshooting](https://github.com/starryexplorer91-spec/dsh-margin-notes/blob/main/docs/guide.md)

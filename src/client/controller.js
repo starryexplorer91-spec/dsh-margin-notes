@@ -1,7 +1,9 @@
+import { noteError } from './errors.js'
 import { acknowledge, blank, commit, envelope, keyOf, promptFor, receive, storage } from './records.js'
 import { createInbox, sourceFor } from './inbox.js'
 import { checkHistory } from './context.js'
 import { gitReader } from './git.js'
+import { defaultLabel } from './labels.js'
 
 export function createController(transport, bridge, db) {
   const cache = new Map(), tracking = new Map(), listeners = new Set(), sending = new Set()
@@ -9,7 +11,7 @@ export function createController(transport, bridge, db) {
   let broadcast, opening
   async function open() {
     const scope = await bridge.profile()
-    if (stopped) throw Error('插件已停用。')
+    if (stopped) throw noteError('errDisabled')
     db = storage(globalThis.indexedDB, scope)
     if (typeof BroadcastChannel !== 'undefined') {
       broadcast = new BroadcastChannel('dsh.margin-notes.v1.' + scope)
@@ -29,7 +31,7 @@ export function createController(transport, bridge, db) {
   const inbox = createInbox(emit, bridge, (source, batch) => refresh(source, batch, undefined, false))
   async function connect() {
     if (!db) await (opening ??= open().finally(() => { opening = null }))
-    if (stopped) throw Error('插件已停用。')
+    if (stopped) throw noteError('errDisabled')
     return db
   }
   const empty = blank()
@@ -54,7 +56,7 @@ export function createController(transport, bridge, db) {
       for (const batch of row.batches) {
         if (batch.state === 'waiting' && !batch.revoked) watch(source, batch)
       }
-    } catch { report(app.t?.('loadError') ?? '无法载入批注，请检查 DSH 连接和本地存储权限。') }
+    } catch { report(app.t('loadError')) }
   }
   function receiveChange({ data }) {
     if (!stopped && (inbox.revision(data.key) ?? -1) < data.revision) {
@@ -67,7 +69,7 @@ export function createController(transport, bridge, db) {
   // browser releases this lock if its page closes. Never queue a retry.
   async function exclusive(source, task) {
     const key = keyOf(source)
-    const busy = () => Error('此材料已有评审正在提交或撤销，请稍后重试。')
+    const busy = () => noteError('errBusy')
     if (sending.has(key)) throw busy()
     sending.add(key)
     try {
@@ -86,7 +88,7 @@ export function createController(transport, bridge, db) {
   // submitted draft back into a sendable one. Never replay a prompt on reload.
   async function submit({ source, sessionId, target, drafts, summary, grouped, permit }) {
     const histories = checkHistory(permit, record(source), source, drafts, target, sessionId)
-    const review = envelope(source, drafts, summary, histories)
+    const review = envelope(source, drafts, summary, histories, app.t)
     const id = review.reviewId
     const draftIds = drafts.map(d => d.id)
     let reserved = false, recipient, prepared = false, authorized = false, issued = false, requestId
@@ -96,11 +98,11 @@ export function createController(transport, bridge, db) {
         for (const draft of drafts) {
           const current = row.drafts.find(d => d.id === draft.id)
           if (current?.threadId && row.threads.find(t => t.id === current.threadId)?.resolved !== false) {
-            throw Error('这条讨论已经解决，请先重开讨论再提交追问。草稿已保留。')
+            throw noteError('errResolved')
           }
           if (!current || current.pending || current.text !== draft.text || current.threadId !== draft.threadId ||
             current.selection.text !== draft.selection.text)
-            throw Error('草稿已在别处修改，请刷新清单。')
+            throw noteError('errDraft')
           current.pending = id
         }
         row.batches.push({ id, draftIds, createdAt: Date.now(), state: 'preparing' })
@@ -109,16 +111,16 @@ export function createController(transport, bridge, db) {
       recipient = await transport.prepare(target, sessionId)
       prepared = true
       if (permit && target !== 'temporary' && recipient !== (target === 'current' ? sessionId : target)) {
-        throw Error('接收者已变化，请重新确认。')
+        throw noteError('errRecipient')
       }
       const restricted = target === 'temporary' || transport.isReviewer(recipient)
-      const agent = restricted ? '临时评审' : transport.targets(sessionId).find(t => t.id === recipient)?.label || recipient
-      const prompt = promptFor(review, transport.budget(recipient))
+      const agent = restricted ? app.t('temporary') : transport.targets(sessionId).find(t => t.id === recipient)?.label || recipient
+      const prompt = promptFor(review, transport.budget(recipient), app.t)
       await change(source, row => {
         const batch = row.batches.find(b => b.id === id)
-        if (!batch || batch.revoked) throw Error('评审已取消。')
+        if (!batch || batch.revoked) throw noteError('errCancelled')
         checkHistory(permit, row, source, drafts, target, sessionId)
-        Object.assign(batch, { sessionId: recipient, agent, summary, state: 'submitting' })
+        Object.assign(batch, { sessionId: recipient, agent, restricted, summary, state: 'submitting' })
       })
       authorized = true
       await bridge.submit(recipient, review, { restricted })
@@ -126,7 +128,7 @@ export function createController(transport, bridge, db) {
       const current = ledger.batches.find(b => b.id === id)
       if (stopped || current?.state !== 'submitting' || current.revoked || current.sessionId !== recipient ||
           !draftIds.every(k => ledger.drafts.some(d => d.id === k && d.pending === id))) {
-        throw Error('评审已取消，未发送。')
+        throw noteError('errCancelled')
       }
       checkHistory(permit, ledger, source, drafts, target, sessionId)
       let uncertain = false
@@ -146,16 +148,15 @@ export function createController(transport, bridge, db) {
         if (grouped && row.summary === summary) row.summary = ''
       })
       watch(source, row.batches.find(b => b.id === id))
-      report(app.t?.(uncertain ? 'unconfirmed' : 'sent', { n: drafts.length, name: agent }) ??
-        (uncertain ? '回执未明，已保留本轮，请勿重复提交。' : '已提交 ' + drafts.length + ' 条 · ' + agent))
+      report(app.t(uncertain ? 'unconfirmed' : 'sent', { n: drafts.length, name: restricted ? app.t('temporary') : agent }))
     } catch (error) {
-      if (issued) throw Error('可能已送达，请在目标会话核对。本轮不会自动重发。')
+      if (issued) throw noteError('errPossible')
       if (reserved) {
         if (authorized) {
           try { await bridge.revoke(recipient, id) }
           catch (cleanupError) {
             // Lost submit + lost revoke: retain the receipt for manual repair.
-            if (cleanupError.code !== 'margin-notes/unavailable') throw Error('共享状态待核对。请检查连接后在清单中撤销本轮。')
+            if (cleanupError.code !== 'margin-notes/unavailable') throw noteError('errAccess')
           }
         }
         await release(source, id)
@@ -225,6 +226,7 @@ export function createController(transport, bridge, db) {
     })
   }
   const app = {
+    t: defaultLabel,
     compare: gitReader(bridge, transport),
     transport, load, record, change, refresh, report, subscribe, show,
     submit: input => exclusive(input.source, () => submit(input)),

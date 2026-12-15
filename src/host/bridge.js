@@ -17,6 +17,11 @@ export function validHistory(value) {
   ) && JSON.stringify(rounds) === value
 }
 
+// The browser translates by code; do not change Host error or retry semantics.
+function connectionError() {
+  return Object.assign(new Error('Could not verify the review receipt.'), { code: 'margin-notes/connection' })
+}
+
 export function createBridge(ctx) {
   async function call(op, sessionId, reviewId, fields = {}) {
     let result
@@ -25,17 +30,17 @@ export function createBridge(ctx) {
         { op, sessionId, reviewId, ...fields }, AbortSignal.timeout(20_000))
     } catch {
       // The server may already have committed. Never retry or change targets here.
-      throw new Error('未收到批注服务回执，请检查插件和连接后核对本次评审。')
+      throw connectionError()
     }
     if (result?.ok !== true) {
-      const error = new Error(result?.error?.message || '批注服务不可用。')
-      error.code = result?.error?.code
+      const error = new Error(result?.error?.message || 'Review service unavailable.')
+      error.code = result?.error?.code ?? 'margin-notes/connection'
       throw error
     }
     const value = result.value
     if (!value || value.sessionId !== sessionId || value.reviewId !== reviewId || value.op !== op ||
         (op === 'poll' && (!Array.isArray(value.replies) || !Array.isArray(value.progress)))) {
-      throw new Error('无法核实批注回执，请检查本次评审。')
+      throw connectionError()
     }
     return value
   }
@@ -43,7 +48,7 @@ export function createBridge(ctx) {
   return {
     async profile() {
       const { scope } = await call('profile')
-      if (!/^[0-9a-f-]{36}$/.test(scope)) throw Error('无法确认 DSH 批注资料域。')
+      if (!/^[0-9a-f-]{36}$/.test(scope)) throw connectionError()
       return scope
     },
     async git(sessionId, path) {
@@ -65,7 +70,7 @@ export function createBridge(ctx) {
       const { changed } = await call('updates', undefined, undefined, { checks })
       const known = new Set(checks.map(c => c.reviewId))
       if (!Array.isArray(changed) || !changed.every(id => known.has(id))) {
-        throw Error('无法核实未读回执。')
+        throw connectionError()
       }
       return changed
     },

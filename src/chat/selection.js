@@ -1,4 +1,5 @@
-import { access, label, messageRef, sameRef, stillSelected } from './messages.js'
+import { access, messageRef, sameRef, stillSelected } from './messages.js'
+import { messageLabel } from '../client/location.js'
 
 const SOURCE = '[data-text-interaction-source]'
 const SESSION = '[data-conversation-session]'
@@ -63,7 +64,7 @@ export function pick(ctx, id, doc, nativeText) {
   }
   return {
     binding: current.binding, flow, rect,
-    selection: { text, location: label(ref), messages: [ref], anchor },
+    selection: { text, location: messageLabel(ref), messages: [ref], anchor },
   }
 }
 

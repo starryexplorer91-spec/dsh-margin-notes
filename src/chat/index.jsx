@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { chatSource, TOO_LONG, tooLong } from './messages.js'
+import { chatSource, tooLong } from './messages.js'
+import { useLabels } from '../client/use-labels.js'
 import { jumpTo, pick, samePick, validSelection } from './selection.js'
 import { Picker } from './Picker.jsx'
 import { styles } from './styles.js'
@@ -72,13 +73,14 @@ function watchQuote(ctx, id, doc, publish) {
   }
 }
 
-function actionProps(ctx, host) {
+function actionProps(ctx, host, t) {
   const { sessionId } = host
-  return { host, sessionId, source: chatSource(sessionId),
+  return { host, sessionId, source: chatSource(sessionId, t),
     valid: selection => validSelection(ctx, sessionId, selection), jump: selection => jumpTo(ctx, sessionId, selection) }
 }
 
-function Inline({ ctx, ChatAction, host, selected, dismiss, native = false }) {
+function Inline({ ctx, ChatAction, host, selected, dismiss, native = false, app }) {
+  const t = useLabels(app)
   if (!selected) return null
   const { rect, selection } = selected
   function verify(event) {
@@ -89,12 +91,13 @@ function Inline({ ctx, ChatAction, host, selected, dismiss, native = false }) {
     dismiss()
   }
   return <span className="dmnc-inline" onPointerDown={e => e.preventDefault()} onClickCapture={verify}>
-    {tooLong(selection.text) ? <span role="alert">{TOO_LONG}</span>
-      : <ChatAction {...actionProps(ctx, host)} selection={selection} rect={rect} dismiss={dismiss} />}
+    {tooLong(selection.text) ? <span role="alert">{t('pickerTooLong')}</span>
+      : <ChatAction {...actionProps(ctx, host, t)} selection={selection} rect={rect} dismiss={dismiss} />}
   </span>
 }
 
 function Header({ ctx, ChatAction, host, app }) {
+  const t = useLabels(app)
   const [pair, setPair] = useState(null)
   const [picker, setPicker] = useState(null)
   const { sessionId } = host
@@ -105,7 +108,7 @@ function Header({ ctx, ChatAction, host, app }) {
     setPicker(null)
   }, [ctx, sessionId, ready])
   if (!ready) return null
-  const action = actionProps(ctx, host)
+  const action = actionProps(ctx, host, t)
   return <>
     <style>{styles}</style>
     <ChatAction {...action} onPick={rect => {
@@ -115,9 +118,9 @@ function Header({ ctx, ChatAction, host, app }) {
       setPicker({ binding, rect })
       return true
     }}/>
-    {pair && createPortal(<Inline ctx={ctx} ChatAction={ChatAction} host={host}
+    {pair && createPortal(<Inline ctx={ctx} app={app} ChatAction={ChatAction} host={host}
       selected={pair.selected} dismiss={pair.dismiss} />, pair.surface)}
-    {picker && <Picker ctx={ctx} ChatAction={ChatAction} action={action} {...picker} t={app?.t} dismiss={() => setPicker(null)} />}
+    {picker && <Picker ctx={ctx} ChatAction={ChatAction} action={action} {...picker} t={t} dismiss={() => setPicker(null)} />}
   </>
 }
 
@@ -129,7 +132,7 @@ export function registerChat(ctx, ChatAction, app) {
   // Without the quote plugin, use our own keyed DSH interaction. Check the
   // *live* roster even when this plugin happened to register before quote.
   ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, key: ID }, host =>
-    <Inline ctx={ctx} ChatAction={ChatAction} host={host} native dismiss={host.dismiss}
+    <Inline ctx={ctx} app={app} ChatAction={ChatAction} host={host} native dismiss={host.dismiss}
       selected={pick(ctx, host.sessionId, document, host.readText())} />))
   ctx.effect(() => ctx.uiConversation.interactions.register({
     id: ID,

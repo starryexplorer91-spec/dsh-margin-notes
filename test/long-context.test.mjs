@@ -28,7 +28,7 @@ test('QA-L1: 186 projected messages, two exclusions, one correction and no hidde
   const itemId=batch.items[0].itemId
   await assert.rejects(h.invoke('read',{itemId},h.live.get('b')))
   const hit=await h.invoke('read',{itemId,query:'更正：北门关闭'})
-  assert.match(hit.content,/用户 · #93\s+更正：北门关闭，改从南门入场/)
+  assert.match(hit.content,/User · #93\s+更正：北门关闭，改从南门入场/)
   const excluded=await h.invoke('read',{itemId,query:'EXCLUDED'})
   assert.equal(excluded.found,false)
   let cursor, joined=''

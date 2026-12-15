@@ -1,9 +1,11 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useSharing } from './Context.jsx'
 import { putDraft, size, uuid, unreadCount, unreadKeys } from './records.js'
-import { Inbox, Badge, FileName, useReadReceipts, useLabels } from './Inbox.jsx'
+import { Inbox, Badge, FileName, useReadReceipts } from './Inbox.jsx'
+import { useLabels } from './use-labels.js'
+import { noteError, errorLabel } from './errors.js'
 import { Discussion, Drafts, History, Quote, ThreadActions } from './Discussion.jsx'
-import { blockSubmitRepeat, leaveAfterSave, queueLabel } from './presentation.js'
+import { blockSubmitRepeat, leaveAfterSave, queueLabel, sourceName } from './presentation.js'
 
 export function Icon() {
   return <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinejoin="round" strokeLinecap="round">
@@ -33,6 +35,7 @@ function usePosition(ref, anchor, point, alignEnd = false) {
 }
 
 function Point({ app, panel }) {
+  const t = useLabels(app)
   const ref = useRef(null)
   usePosition(ref, panel.rect, true)
   return <button ref={ref} className="mr-ui mr-point" type="button" onMouseDown={e => e.preventDefault()}
@@ -41,7 +44,7 @@ function Point({ app, panel }) {
         app.report(app.t('pickerTooLong')); app.show(null); return
       }
       app.show({ ...panel, mode: 'compose' })
-    }}><Icon/>{app.t('note')}</button>
+    }}><Icon/>{t('note')}</button>
 }
 
 function Recipient({ t, transport, panel, value, update, disabled }) {
@@ -74,7 +77,7 @@ function Panel({ app, panel, notice }) {
   const inbox = mode === 'inbox'
   const history = mode === 'history'
   const title = t(list || history ? 'notes' : mode)
-  const label = panel.label || (source.kind === 'chat' ? t('thisChat') : source.label)
+  const label = source.kind === 'chat' && !panel.home ? t('thisChat') : sourceName(app, source)
   const record = useSyncExternalStore(app.subscribe, () => app.record(source))
   const pending = useMemo(() => record.drafts.filter(d => !d.pending && d.staged), [record])
   const [body, setBody] = useState(compose ? draft?.text || '' : list ? record.summary : '')
@@ -95,7 +98,7 @@ function Panel({ app, panel, notice }) {
   const seenHere = useReadReceipts(app, panel, thread, ref, warn, retry)
   const change = fn => app.change(source, fn)
   const go = (mode, props) => app.show({ source, sessionId: panel.sessionId, rect: panel.rect,
-    valid: panel.valid, jump: panel.jump, trigger: panel.trigger, token: uuid(), mode, label: panel.label,
+    valid: panel.valid, jump: panel.jump, trigger: panel.trigger, token: uuid(), mode,
     home: panel.home, back: panel.back, historyScroll: panel.historyScroll,
     batchTarget: list ? target : panel.batchTarget, ...props })
   async function run(operation) {
@@ -103,7 +106,7 @@ function Panel({ app, panel, notice }) {
     panel.locked = true
     lock(true); warn('')
     try { await operation() }
-    catch (err) { warn(err.message || t('failure')) }
+    catch (err) { warn(err instanceof Error ? err : 'failure') }
     finally { panel.locked = false; lock(false) }
   }
   function save(staged = false) {
@@ -156,7 +159,7 @@ function Panel({ app, panel, notice }) {
   const jump = (s, id) => run(async () => {
     await save()
     if (await panel.jump?.(s, id)) close()
-    else warn(t('cannotLocate'))
+    else warn('cannotLocate')
   })
   const openList = (destination, props) => run(async () => { await save(); go(destination, props) })
   const submit = () => run(async () => {
@@ -165,7 +168,7 @@ function Panel({ app, panel, notice }) {
     const d = await save()
     const drafts = compose ? [d] : pending
     if (drafts.some(item => !item || !panel.valid?.(item.selection))) {
-      throw Error(t('stale'))
+      throw noteError('stale')
     }
     await app.submit({ source, sessionId: panel.sessionId, target, drafts, permit,
       summary: list ? body : '', grouped: list })
@@ -248,8 +251,8 @@ function Panel({ app, panel, notice }) {
         value={body} placeholder={t('write')} onKeyDown={handleKey} onChange={changeBody}/>}
     </div>}
     {!error && notice && (inbox || (viewing && panel.home)) && <small className="mr-navigation-status" role="status">{notice}</small>}
-    {error && <p className="mr-error" role="alert">{error}
-      {error === t('readError') && <button onClick={() => { warn(''); setRetry(n => n + 1) }}>{t('retry')}</button>}
+    {error && <p className="mr-error" role="alert">{errorLabel(t, error)}
+      {error === 'readError' && <button onClick={() => { warn(''); setRetry(n => n + 1) }}>{t('retry')}</button>}
     </p>}
     {editor && <footer>
       {list && <textarea rows={2} maxLength={6000} disabled={busy} aria-label={t('summary')}
@@ -273,7 +276,7 @@ function Panel({ app, panel, notice }) {
     {viewing && thread && <ThreadActions app={app} panel={panel} thread={thread} run={run} busy={busy} unseen={unseen}
       reveal={() => ref.current.querySelector('[data-unread-key]')?.scrollIntoView({ block: 'start' })}
       reply={() => {
-        if (!panel.valid(thread.selection)) { warn(t('changedReply')); return }
+        if (!panel.valid(thread.selection)) { warn('changedReply'); return }
         go('compose', { selection: thread.selection, threadId })
       }}/>}
   </section>

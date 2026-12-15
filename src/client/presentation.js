@@ -1,3 +1,4 @@
+import { noteError } from './errors.js'
 import { keyOf, uuid } from './records.js'
 
 // A single held key must not both reveal a cross-agent preview and send it.
@@ -26,15 +27,7 @@ export function leaveAfterSave(panel, save, close, fail, lock) {
   return panel.leaving
 }
 
-export function displayLocation(t, selection) {
-  const { messages, location, view } = selection
-  if (messages?.length === 1) {
-    return t(messages[0].role === 'user' ? 'pickerUser' : 'pickerAssistant') + ' · #' + messages[0].seq
-  }
-  if (messages?.length) return t('pickerCount', { n: messages.length }) + ` · #${messages[0].seq}–#${messages.at(-1).seq}`
-  if (view === 'markdown' && location?.startsWith('渲染稿 ')) return t('rendered') + ' ' + location.slice(4)
-  return location || t('selected')
-}
+export { displayLocation } from './location.js'
 
 // A saved draft is not part of a batch until explicitly added. Never fold
 // those two counts into one, or display an idle zero in a toolbar.
@@ -82,10 +75,10 @@ export async function openInboxThread(app, origin, home, item) {
   const { source, id } = item
   const row = await app.change(source)
   if (app.panel() !== origin) return
-  if (!row.threads.some(th => th.id === id)) throw Error(app.t('unknown'))
+  if (!row.threads.some(th => th.id === id)) throw noteError('unknown')
   const view = app.view(source, home.sessionId)
   app.show({ sessionId: home.sessionId, source, threadId: id, rect: home.rect, mode: 'thread',
-    token: uuid(), label: sourceName(app, source), home, trigger: home.trigger,
+    token: uuid(), home, trigger: home.trigger,
     jump: view?.jump, valid: view?.valid })
 }
 

@@ -87,7 +87,7 @@ export function quoteRange(index, range) {
     prefix: text.slice(Math.max(0, start - CONTEXT), start),
     suffix: text.slice(end, end + CONTEXT),
     extent: text.length, stamp: stamps.get(text.length), partial: !index.eof,
-    location: (view === 'markdown' ? '渲染稿 ' : 'L') + from + (from === to ? '' : '–' + to),
+    location: (view === 'markdown' ? 'Preview ' : 'L') + from + (from === to ? '' : '–' + to),
   }
 }
 

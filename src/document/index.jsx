@@ -1,5 +1,6 @@
-import React, { useMemo, useSyncExternalStore } from 'react'
-import { defaultLabel } from './labels.js'
+import React, { useMemo } from 'react'
+import { defaultLabel } from '../client/labels.js'
+import { useLabels } from '../client/use-labels.js'
 import { Reader } from './Reader.jsx'
 import './document.css'
 
@@ -18,12 +19,8 @@ const viewers = [
   ] },
 ]
 
-const noop = () => () => {}
-const fallback = () => null
-
 function Document({ host, view, ReviewSurface, app }) {
-  useSyncExternalStore(app?.subscribeLanguage ?? noop, app?.language ?? fallback)
-  const t = app?.t ?? defaultLabel
+  const t = useLabels(app)
   const { sessionId, content, resourceAddress, useResource } = host
   // The resource address can be relative and session-scoped. Only the Host
   // knows the resolved file identity; never key notes by a guessed pathname.

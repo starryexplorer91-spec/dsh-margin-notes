@@ -1,3 +1,4 @@
+import { noteError } from './errors.js'
 import { uuid } from './records.js'
 
 // The Client module table does not export workspace-path. Use its session file
@@ -47,7 +48,7 @@ export function createDocumentNavigation(ctx, app) {
   async function open(panel, home, item, locate) {
     const { sessionId } = panel
     const { source, id } = item
-    const failed = () => Error(app.t('fileUnavailable'))
+    const failed = () => noteError('fileUnavailable')
     if (disposed || app.panel() !== panel) return
     const absolute = fileAddress(sessionId, source)
     if (!absolute || sidebar.mounted.getSnapshot() !== sessionId) throw failed()
@@ -63,7 +64,7 @@ export function createDocumentNavigation(ctx, app) {
       // primes the annotation cache before a newly mounted reader paints.
       const row = await app.change(source)
       if (!current()) return
-      if (!row.threads.some(th => th.id === id)) throw Error(app.t('unknown'))
+      if (!row.threads.some(th => th.id === id)) throw noteError('unknown')
       let result
       try {
         result = await ctx.remote.workspaceFiles.stat(sessionId, source.path, controller.signal)

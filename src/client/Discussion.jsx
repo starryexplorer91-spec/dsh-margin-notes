@@ -89,13 +89,15 @@ function Entry({ app, source, thread, entry, batch, seen, busy, run }) {
   const { t } = app
   const [more, toggle] = useState(false)
   const progress = entry.progress
+  const restricted = batch.restricted ?? (batch.agent === '临时评审' && app.transport.isReviewer?.(batch.sessionId))
+  const agent = restricted ? t('temporary') : batch.agent
   const refresh = () => run(() => app.refresh(source, batch))
   const revoke = () => run(async () => {
     if (window.confirm(t('confirmRevoke', { n: batch.draftIds.length }))) await app.revoke(source, batch)
   })
   return <div className="mr-item mr-entry">
     <div className="mr-pair">
-      <small className="mr-ellipsis" title={batch.agent}>{t('author', { name: batch.agent })}</small>
+      <small className="mr-ellipsis" title={agent}>{t('author', { name: agent })}</small>
       {!batch.revoked && <button className="mr-more" disabled={busy} aria-label={t('more')} title={t('more')}
         aria-expanded={more} onClick={() => toggle(!more)}>•••</button>}
     </div>
@@ -110,7 +112,7 @@ function Entry({ app, source, thread, entry, batch, seen, busy, run }) {
       const key = replyKey(entry, r)
       const unread = isUnread(thread, r)
       return <div className="mr-response" key={r.replyId || i} data-unread-key={unread ? key : undefined}>
-        <div className="mr-meta"><span className="mr-ellipsis" title={batch.agent}>{batch.agent}</span>
+        <div className="mr-meta"><span className="mr-ellipsis" title={agent}>{agent}</span>
           {(unread || seen.has(key)) && <span className="mr-new">{t('new')}</span>}
         </div>
         <div className="mr-prose">{r.body}</div>

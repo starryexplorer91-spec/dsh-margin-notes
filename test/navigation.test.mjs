@@ -117,8 +117,8 @@ test('missing file, changed canonical identity or unknown thread leaves the list
   for (const stat of [() => ({ ok: false }), () => { throw Error('private detail') },
     () => ({ ok: true, value: { absolutePath: '/another/' + source.label } })]) {
     const { nav, app, calls } = await setup(t, stat)
-    await assert.rejects(nav.open(home, home, item, true), /fileUnavailable/)
-    await assert.rejects(nav.open(home, home, { ...item, id: 'gone' }, true), /unknown/)
+    await assert.rejects(nav.open(home, home, item, true), { labelKey: 'fileUnavailable' })
+    await assert.rejects(nav.open(home, home, { ...item, id: 'gone' }, true), { labelKey: 'unknown' })
     assert.equal(app.panel(), home)
     assert.equal(nav.takePosition('S'), undefined)
     assert.equal(calls.length, 0)

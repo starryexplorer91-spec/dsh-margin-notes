@@ -26,8 +26,8 @@ function plan(row, target = 'b', drafts = [follow, other]) { return historyPlan(
 test('follow-up is bound to the exact discussion, not other items from its batch or their instructions', () => {
   const row = seed(), cross = plan(row), same = plan(row,'current')
   assert.equal(cross.different, true); assert.equal(same.different, false)
-  assert.ok(permitHistory(same)); assert.throws(() => permitHistory(cross), /确认/)
-  assert.throws(() => permitHistory(plan(row,'temporary')), /确认/)
+  assert.ok(permitHistory(same)); assert.throws(() => permitHistory(cross), { labelKey: 'errConfirm' })
+  assert.throws(() => permitHistory(plan(row,'temporary')), { labelKey: 'errConfirm' })
   assert.equal(cross.count, 1); assert.equal(cross.omitted, 3)
   assert.equal(cross.pieces.length, 1); assert.equal(cross.pieces[0].id,'f')
   assert.deepEqual(JSON.parse(cross.pieces[0].history), [{ question: '怎么改？', replies: ['建议把入口改为南门'] }])
@@ -90,11 +90,11 @@ test('opting out leaves the new request and excerpt intact, with no historical r
 
 test('stale preview, changed recipient and a newly delivered reply cannot silently extend consent', async t => {
   const {app,calls,transport,input} = await setup(t)
-  await assert.rejects(app.submit({...input,target:'current'}), /重新核对/)
+  await assert.rejects(app.submit({...input,target:'current'}), { labelKey: 'errChanged' })
   transport.prepare = async () => 'someone-else'
-  await assert.rejects(app.submit(input), /接收者/)
+  await assert.rejects(app.submit(input), { labelKey: 'errRecipient' })
   transport.prepare = async () => { await app.change(source, row => { row.threads[0].entries[0].replies.push({body:'unexpected'}) }); return 'b' }
-  await assert.rejects(app.submit(input), /重新核对/)
+  await assert.rejects(app.submit(input), { labelKey: 'errChanged' })
   assert.deepEqual(calls,[])
   assert.ok(app.record(source).drafts.every(d => !d.pending))
 })
@@ -105,7 +105,7 @@ test('batch opt-out survives an edit, prevents stale sends, and does not touch o
   assert.equal(app.record(source).drafts[0].omitHistory,true)
   assert.ok(app.record(source).drafts.slice(1).every(d => !d.omitHistory))
   await app.change(source, row => { row.drafts[0] = {...row.drafts[0]} })
-  await assert.rejects(app.submit(input), /选项/)
+  await assert.rejects(app.submit(input), { labelKey: 'errChanged' })
   assert.equal(calls.length,0)
   await app.change(source, row => setHistoryChoice(row, input.drafts, false))
   await app.submit(input)
@@ -120,7 +120,7 @@ test('another controller cannot recover a pending review during delivery', { ski
   bridge.submit = async (...args) => {
     const batch = app.record(source).batches.at(-1)
     assert.equal(batch.state,'submitting')
-    await assert.rejects(second.revoke(source,batch), /正在提交/)
+    await assert.rejects(second.revoke(source,batch), { labelKey: 'errBusy' })
     await write(...args)
   }
   await app.submit(input)
@@ -130,7 +130,7 @@ test('another controller cannot recover a pending review during delivery', { ski
 test('loss of the current reservation while authorizing invalidates even a matching preview', async t => {
   const { app, input, calls, bridge } = await setup(t)
   bridge.submit = async () => { await app.change(source,row => { row.batches.pop() }) }
-  await assert.rejects(app.submit(input), /已取消/)
+  await assert.rejects(app.submit(input), { labelKey: 'errCancelled' })
   assert.deepEqual(calls, [['revoke','b']])
   assert.ok(app.record(source).drafts.every(d => !d.pending))
 })
@@ -138,6 +138,6 @@ test('loss of the current reservation while authorizing invalidates even a match
 test('a revocation while granting cancels delivery and releases the new grant', async t => {
   const {app,calls,bridge,input} = await setup(t)
   bridge.submit = async () => { await app.change(source, row => { row.batches[0].revoked = true }) }
-  await assert.rejects(app.submit(input), /重新核对/)
+  await assert.rejects(app.submit(input), { labelKey: 'errChanged' })
   assert.deepEqual(calls,[['revoke','b']]); assert.ok(app.record(source).drafts.every(d => !d.pending))
 })

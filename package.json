@@ -1,8 +1,8 @@
 {
   "name": "dsh-margin-notes",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "engines": { "dsh": "^0.3.0-rc.2" },
-  "description": "选区评审 · 在 DSH 文稿、代码与聊天旁写批注，单条或合并交给 Agent。",
+  "description": "Comment on selections in DeepSeek Harness documents, code and chats. Send a single note or a batch for review.",
   "private": true,
   "type": "module",
   "exports": {

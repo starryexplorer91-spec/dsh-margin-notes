@@ -1,87 +1,93 @@
-# 选区评审使用指南
+# Margin Notes guide
 
-[返回安装和上手说明](../README.md)
+**English** · [简体中文](guide.zh.md) · [日本語](guide.ja.md) · [Español](guide.es.md) · [Français](guide.fr.md) · [Deutsch](guide.de.md) · [Português](guide.pt.md) · [Русский](guide.ru.md)
 
-## 常见问题
+[Back to installation and first steps](../README.md)
 
-### 安装时连不上 GitHub 怎么办？
+## Common questions
 
-可以先在能访问 GitHub 的设备上[下载 ZIP](https://github.com/starryexplorer91-spec/dsh-margin-notes/archive/refs/heads/main.zip)，再把它复制到运行 DSH 的电脑上。
+### What if this computer can’t connect to GitHub?
 
-解压后，把 `dsh-margin-notes-main` 文件夹放到固定位置。在 **插件 → 添加插件** 的 **插件包名** 框里填这个文件夹的完整路径，点 **安装**，再点 **立即启用**。不要填 ZIP 的路径。安装后请保留这个文件夹。
+[Download the ZIP](https://github.com/starryexplorer91-spec/dsh-margin-notes/archive/refs/heads/main.zip) on another device, then copy it to the computer that runs DSH.
 
-如果用的是 `.tgz` 安装包，解压后选择里面的 `package` 文件夹。两种方式都不需要自己编译。
+Unzip it and move `dsh-margin-notes-main` somewhere permanent. Open **Plugins → Add plugin** in DSH. Enter the full path to the folder in **Plugin package name**, then choose **Install → Enable now**. Don’t use the ZIP path. Keep the folder in place after installation.
 
-### 选中文字后，为什么没看到「批注」？
+For a `.tgz` archive, extract it and select the `package` folder inside. Neither method requires a build.
 
-- **文档**：在右侧预览菜单里选 **批注 · Markdown** 或 **批注 · 源码**，再划选正文。支持 Markdown、纯文本和常见代码文件，不支持在 PDF、Word 文档或图片上直接划选。
-- **聊天**：先在一条消息的正文里选。可以选你发的消息和 Agent 已完成的回答，不能选思考过程、工具输出或附件。
-- **两处都没有**：到 **插件** 里确认「选区评审」已启用。若 DSH 要求重启，只刷新页面不够。
+### Why don’t I see Comment after selecting text?
 
-### 怎么把几条聊天消息放在一起问？
+- **Document:** In the preview menu on the right, choose **Notes · Markdown** or **Notes · Source** and select a passage in the body. Markdown, plain text and common source files work. PDFs, Word documents and images do not.
+- **Chat:** Start inside one of your messages or a completed agent reply. Reasoning, tool output and attachments are excluded.
+- **Neither:** Check that **Margin Notes** is enabled in **Plugins**. If DSH asks you to restart, quit and reopen it. Refreshing the page isn’t enough.
 
-点顶栏的 **批注 → 选消息**。可以逐条勾选，也可以点 **从这条开始** 和 **到这条结束**，再去掉中间不想发的消息。只想发某句话，就点 **展开**，选中那句话。
+### How do I ask about several messages at once?
 
-这会把几条消息当作一段材料来问。如果想让 Agent 分别回答几个问题，就在每处写一条批注，点 **加入评审**，最后一起提交。一次只能合并同一份文档或同一段聊天里的批注。批量提交时，在 **待提交** 里统一选择接收人。
+Open **Notes → Select messages** in the top bar. Check individual messages or click **Start range** and **End range**, then uncheck any messages you don’t want to share. To include only part of a message, click **Expand** and highlight the passage.
 
-### 写到一半关掉了批注框，去哪儿找？
+The selected messages form one quote. For separate replies, write a note on each passage, click **Add to review** each time, then choose a recipient in **In review** and send the batch. Each batch belongs to one document or one chat.
 
-关闭非空的批注编辑框会保存草稿。文档的草稿在预览上方，聊天的草稿在顶栏 **批注** 打开的收件箱底部。草稿和 **待提交** 里的批注都还没发给 Agent。
+### Where did my unfinished note go?
 
-草稿、回复和已读状态保存在本机当前浏览器里，不会跨设备同步。换浏览器、换 Web 端口或清除站点数据后，可能看不到原来的记录。
+Closing a nonempty editor saves a draft. Look above the document or at the bottom of the **Notes** inbox for a chat draft. Drafts and notes in **In review** have not been sent.
 
-### 发出去后一直没有回复，要再发一次吗？
+Drafts, replies and read status are stored in this browser, not synced across devices. Switching browsers or Web ports, or clearing site data, can make them inaccessible.
 
-先看接收批注的会话。Agent 可能还在处理，也可能只在聊天里给了总答复。回到讨论点 **刷新回复**；批量提交时，插件不会把同一条总答复贴到每个问题下。
+### I haven’t received a reply. Should I send the note again?
 
-如果提交中断，先确认对方没收到，再到 **待提交** 点 **撤销共享并恢复草稿**。插件不会自动重发。
+First check the recipient chat. The agent may still be working or may have posted a single summary there. Open the discussion and choose **Refresh replies**. A batch summary is not copied onto every note.
 
-### 怎么让另一个 Agent 接着做？
+If delivery was interrupted, confirm that the recipient didn’t get your review before choosing **In review → Revoke sharing and restore drafts**. The plugin never resends automatically.
 
-比如上一位 Agent 建议把「西门」改成「南门」。在原讨论点 **回复**，写「请按这个建议修改活动通知」，再选一个有编辑权限的会话。
+### How can another agent follow up?
 
-点 **核对共享内容**，检查收件人和将附带的问答，再点 **确认发送**。不想带上文就取消勾选 **附带本讨论的问答**，并在本次批注里写清要求。换 Agent 不会自动把整段聊天转过去。
+For example, the first agent suggested changing “west gate” to “south gate”. In that discussion, click **Reply**, ask “Please update the event notice with that change”, then choose a chat that can edit the file.
 
-### 点了「解决」，原文就改好了吗？
+Click **Review sharing** to check the recipient and the earlier questions and answers. Then click **Confirm send**. To leave them out, uncheck **Include this discussion** and explain your request in the new note. Changing agents does not forward the entire conversation.
 
-不会。「解决」只表示这条讨论已经处理完。想再讨论，到 **已解决** 里点 **重开**。即使已经解决，有新回复时仍会提醒你。
+### Does Resolve change the source?
 
-### 原文改过了，还能找到当时批注的句子吗？
+No. It only marks the discussion as handled. Choose **Reopen** under **Resolved** to continue later. You’ll still be notified of new replies.
 
-点收件箱里的引文，插件会先找原句。原句已改动时，如果文件由 Git 管理，插件会尝试定位到修改附近。旧批注仍保留当时的文字。要讨论新版本，请重新选中修改后的句子。
+### Can I find a passage after it changes?
 
-展开 **Git 差异**，可以看上次提交到现在，原句附近增加或删掉了哪些行。这里包含所有人的暂存和未暂存改动，不能据此判断是谁改的。插件不会替你初始化仓库、暂存或提交。
+Click the quote in the inbox. The plugin looks for the original text first. For a Git-tracked file, it can also try to locate the edit. Old notes retain the original passage. Select the updated text to review the new version.
 
-没有相关改动、文件未被 Git 跟踪、没有读取权限或无法可靠匹配时，不显示这个入口。它只适用于当前会话可读取的本机普通 Git 仓库；文件任一版本或差异超过 1 MiB 时也会跳过。
+Expand **Git diff** to see lines added or removed near the quote since the last commit. This includes everyone’s staged and unstaged changes and doesn’t tell you who made them. The plugin does not initialize a repository, stage changes or commit anything.
 
-## 共享了哪些内容
+The comparison is only available for readable, tracked files in a regular local Git repository. It stays hidden if there is no relevant change, the match is uncertain, or either file version or the diff exceeds 1 MiB.
 
-**点提交之前**，草稿保存在本地。**提交时**，插件会把选中的文字、批注、来源名称、位置和你写的整体说明交给接收方。不会自动附上整份文件、相邻段落、其他草稿或 Git 差异。
+## What gets shared?
 
-- **普通 Agent** 仍能使用原会话已有的上下文和工具。批注只限定这次附带什么，不会收窄它原来的权限。
-- **临时评审 Agent** 会新开一个只读会话，只能看你交给它的评审材料并回帖，不能打开其他文件或执行命令。会话不会自动删除。
-- **追问** 可以附带这条讨论里已回答的问答，不带同批其他问题或上次的整体说明。旧问答只作参考。已撤销或过期的问答不再自动附带。发送前可以点 **预览** 检查原话。
+Before you send a note, the draft stays local. Sending shares the selection, your comment, the source name and location, and your review brief with the recipient. It does not automatically include the whole file, nearby paragraphs, unrelated drafts or the Git diff.
 
-### 怎样停止共享？
+- **An existing agent** retains its chat context and tool permissions. Selecting a passage limits what the plugin sends, not what the agent can access.
+- **Temporary reviewer** starts a new read-only chat. It can read the review you share and post replies but cannot open other files or run commands. The chat is not deleted automatically.
+- **Follow-ups** can include previous questions and answers in this discussion, not other items in the batch or the old review brief. These exchanges give context, not permission. Expired or revoked exchanges are excluded. Click **Preview** to check the text before sending.
 
-打开那一轮批注，点 **更多操作 → 撤销本轮共享**。这会停止对方通过插件继续读取和回帖，影响同一批提交的所有批注。授权最长保留 30 天。
+### How can I stop sharing?
 
-撤销不能收回对方已经收到的消息。若后来把问答分享到了另一轮，需要分别撤销。点 **解决**、删掉原文件或清除浏览器数据都不能代替撤销。
+Open the relevant note and choose **More actions → Revoke review access**. This stops further reads and replies through the plugin for **all notes in that batch**. Access lasts at most 30 days.
 
-### 一次能发多少？
+Revoking access cannot recall delivered messages. If you shared the same exchanges again, revoke each review separately. Resolving a discussion, deleting the file or clearing browser data does not revoke access.
 
-| 内容 | 上限 |
+### What are the limits?
+
+| Content | Limit |
 | --- | --- |
-| 一次提交 | 80 条，合计约 1.5 MiB |
-| 单段引文 | 1 MiB |
-| 单条批注、整体说明 | 各 6,000 个 UTF-16 单元 |
-| 每条追问附带的问答 | 最近 32 轮完整问答，合计不超过 128 KiB |
+| Review | 80 notes, approximately 1.5 MiB total |
+| Single quote | 1 MiB |
+| Note or review brief | 6,000 UTF-16 code units each |
+| Earlier exchanges per follow-up | Most recent 32 complete exchanges, up to 128 KiB total |
 
-长文会分段提供给 Agent。若需要逐段检查，请在批注里明确说明，并在讨论里核对已读段数。超出上限时请分批提交。
+Long quotes are read in parts. If you want every part checked, say so in your note and check the progress in the discussion. Split larger reviews into batches.
 
-## 开发与测试
+## Language
 
-普通安装不需要以下步骤。插件 0.3.1 按 DSH 0.3.0-rc.2 的接口开发。修改源码需要 Node.js 22 或更高版本和 npm。
+Margin Notes follows the language selected in DSH. English is the fallback. Switching languages does not translate your original text, notes or replies.
+
+## Development and testing
+
+Normal installation needs none of the steps below. The plugin targets the DSH 0.3.0-rc.2 APIs. Developers need Node.js 22 or later and npm.
 
 ```sh
 npm ci
@@ -89,16 +95,16 @@ npm test
 npm run build && npm pack
 ```
 
-仓库包含预编译的客户端。修改客户端源码后请重新构建，并把更新后的构建结果一起提交。
+The repository includes the prebuilt client. Rebuild and commit it whenever you change client code or translations.
 
-可选测试使用隔离数据，不需要个人聊天记录：
+Optional tests use isolated data, not personal chats:
 
 ```sh
-# 使用对应版本的 DSH SDK 运行额外集成测试
+# Extra integration tests with the corresponding DSH SDK
 DSH_NOTE_MODULES="/path/to/dsh/node_modules/@deepseek-ai" npm test
 
-# 使用本机 Chrome 运行交互测试
+# Interaction tests with local Chrome
 CHROME_BIN="/path/to/chrome" npm run test:browser
 ```
 
-这些测试不会替你验证真实会话中的回复。安装后可以提交一条简短批注，确认在收件箱里能看到对应答复。第三方依赖许可见[第三方声明](../NOTICE.md)。
+These tests do not verify replies in a live chat. After installation, send one short note and check for a matching reply in the inbox. See [third-party notices](../NOTICE.md).

@@ -31,8 +31,8 @@ test('holding Enter cannot advance preview and confirm with one key press', () =
 
 test('an empty toolbar is quiet; saved, staged and interrupted reviews are distinct', () => {
   assert.equal(queueLabel(t, []), '')
-  assert.equal(queueLabel(t, [{}]), '草稿 1')
-  assert.equal(queueLabel(t, [{ staged: true }, {}, { staged: true, pending: 'r' }]), '待提交 1 · 草稿 1 · 待核对')
+  assert.equal(queueLabel(t, [{}]), 'Drafts 1')
+  assert.equal(queueLabel(t, [{ staged: true }, {}, { staged: true, pending: 'r' }]), 'In review 1 · Drafts 1 · Check delivery')
 })
 
 test('navigation wraps and disambiguates sources; read status remains independent of resolution', () => {
@@ -74,7 +74,7 @@ test('inbox navigation keeps the filter and scroll, ignores stale clicks and nev
   assert.equal(app.panel().valid, undefined)
   assert.equal(app.panel().jump, undefined)
   detach()
-  await assert.rejects(openInboxThread(app, app.panel(), home, { ...item, id: 'missing' }), /找不到/)
+  await assert.rejects(openInboxThread(app, app.panel(), home, { ...item, id: 'missing' }), { labelKey: 'unknown' })
 })
 
 test('short viewports, outer clipping and a partly exposed line cannot acknowledge hidden replies', () => {
@@ -126,5 +126,5 @@ test('English and Chinese share the same label and placeholder set; locations le
   const selection = { view: 'markdown', location: '渲染稿 1:4' }
   assert.equal(displayLocation(app.t, selection), 'Preview 1:4')
   assert.equal(selection.location, '渲染稿 1:4')
-  assert.equal(displayLocation(t, { messages: [{ role: 'user', seq: 4 }] }), '用户 · #4')
+  assert.equal(displayLocation(t, { messages: [{ role: 'user', seq: 4 }] }), 'User · #4')
 })

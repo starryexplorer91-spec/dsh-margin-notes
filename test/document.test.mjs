@@ -103,7 +103,7 @@ test('keyed previews use native paging, wrapping and a Host absolute identity ac
     assert.ok(slots.has(id))
     assert.equal(def.loading, 'text-pages')
     assert.equal(def.priority, 'extension')
-    assert.match(def.title(), /批注/)
+    assert.match(def.title(), /Notes · (Source|Markdown)/)
     if (def.extensions.includes('md')) {
       assert.ok(def.extensions.includes('markdown'))
       assert.ok(!def.wrap && !def.sourceLines)
@@ -125,7 +125,7 @@ test('keyed previews use native paging, wrapping and a Host absolute identity ac
   const count = edits.length
   render({}, { useResource: () => ({ value: { absolutePath: 'article.md' } }) })
   assert.equal(edits.length, count)
-  assert.match(document.body.textContent, /只能阅读/)
+  assert.match(document.body.textContent, /Read only/)
 })
 
 test('Markdown is inert, and quotations span emphasis, links, soft breaks and adjacent paragraphs', t => {
@@ -248,7 +248,7 @@ test('release endpoint follows forward, reverse and keyboard selection, never a 
   change(first, 1, first, 1)
   assert.deepEqual(calls.at(-1), [null])
   change(first, 1, body.parentNode, 1)
-  assert.match(warnings.at(-1), /分段/)
+  assert.equal(warnings.at(-1), 'docRange')
   change(first, 1, bold, 2)
   window.dispatchEvent(new Event('blur'))
   assert.deepEqual(calls.at(-1), [null])
@@ -321,9 +321,9 @@ test('overlapping pins stay outside the text, open discussions and honor focus o
   assert.equal(port.scrollTop, 200)
   render({}, { content: { kind: 'text', text: '已修改', eof: false } })
   assert.equal(document.querySelectorAll('.mn-doc-pin').length, 0)
-  assert.match(port.textContent, /加载后继续核验/)
+  assert.match(port.textContent, /Checking as more text loads/)
   render({}, { content: { kind: 'text', text: '已修改', eof: true } })
-  assert.match(port.textContent, /待重新定位/)
+  assert.match(port.textContent, /Source not found/)
 })
 
 test('native highlights release only the current view’s ranges', () => {
