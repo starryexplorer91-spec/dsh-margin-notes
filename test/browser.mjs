@@ -40,14 +40,15 @@ try {
     status:200,contentType:'text/html',body:'<!doctype html><meta charset="utf-8"><style>body{margin:0;font:15px system-ui;color-scheme:light dark;background:Canvas;color:CanvasText}main{width:460px;max-width:100vw;height:600px;margin:18px auto;border:1px solid #8884}#overlay{position:absolute;inset:0;pointer-events:none}#header{height:32px;text-align:right;margin-right:12px}</style><div id="header"></div><main></main><div id="overlay"></div>'
   }) : route.abort())
   const shell = (await build({stdin:{resolveDir:process.cwd(),contents:
-    'import React from "react";import dom from "react-dom";window.platform={react:React,"react-dom":dom};window.__ModuleLoader__={load: row=>window.entry=row} '},
+    'import React from "react";import dom from "react-dom";import * as client from "react-dom/client";' +
+    'window.platform={react:React,"react-dom":dom,"react-dom/client":client};window.__ModuleLoader__={load: row=>window.entry=row}'},
     write:false,bundle:true,define:{'process.env.NODE_ENV':'"production"'},format:'iife'})).outputFiles[0].text
   async function mount() {
     await page.goto('https://notes.invalid/')
     await page.addScriptTag({content:shell})
     await page.addScriptTag({path:fileURLToPath(releaseFile('client.js'))})
     await page.evaluate(() => {
-      const {react:R,'react-dom':dom} = platform, slots={}, calls=window.calls=[]
+      const {react:R,'react-dom/client':{createRoot}} = platform, slots={}, calls=window.calls=[]
       const plugin=entry.factory(name=>{ if(!platform[name]) throw Error(name); return platform[name] })
       const store=data=>({getSnapshot:()=>data,subscribe:()=>()=>{}})
       const state={sessionId:'A',openState:'open',subagent:null,removed:false,historyLoadStatus:'idle',blank:false}
@@ -84,12 +85,12 @@ try {
       plugin.apply(ctx)
       const common={sessionId:'A',useSession:sel=>sel(state),scrollportRef:()=>{},resourceAddress:tab.contentId,useTabInfo:()=>({tab}),
         wrap:true,useResource:()=>({value:{absolutePath:'/test/来宾指南.md'}})}
-      const root=dom.createRoot(document.querySelector('main'))
+      const root=createRoot(document.querySelector('main'))
       window.unmountDocument=()=>root.render(null)
       window.render=(view='markdown',text='# 社区开放日 · 来宾指南\n\n欢迎来到社区！请从**西门**入场，沿主通道步行至接待区。\n\n## 当日安排\n\n- 09:30 签到\n- 10:00 参观展厅\n- 11:00 自由交流\n\n如需无障碍通道或其他帮助，请与工作人员联系。')=>root.render(R.createElement(slots['dsh-margin-notes/'+view],{...common,content:{kind:'text',text,eof:true}}))
       window.render()
-      dom.createRoot(document.getElementById('header')).render(R.createElement(slots['conversation.session.header.utilities'],common))
-      dom.createRoot(document.getElementById('overlay')).render(R.createElement(slots['shell.overlay'],{}))
+      createRoot(document.getElementById('header')).render(R.createElement(slots['conversation.session.header.utilities'],common))
+      createRoot(document.getElementById('overlay')).render(R.createElement(slots['shell.overlay'],{}))
     })
     await page.locator('.mn-doc-body').waitFor()
   }

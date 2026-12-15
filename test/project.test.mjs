@@ -56,6 +56,11 @@ test('GitHub issue forms and the private reporting route agree with the security
   assert.deepEqual(bots.updates.map(group => group['package-ecosystem']).sort(), ['github-actions', 'npm'])
 })
 
+test('the browser fixture uses matching React and React DOM releases', async () => {
+  const { devDependencies: deps } = JSON.parse(await text('package.json'))
+  assert.equal(deps.react, deps['react-dom'])
+})
+
 test('CI pins actions and keeps write permissions out of pull request jobs', async () => {
   const ci = load(await text('.github/workflows/ci.yml'))
   assert.deepEqual(ci.permissions, { contents: 'read' })

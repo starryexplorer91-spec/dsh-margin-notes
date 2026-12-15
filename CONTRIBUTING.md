@@ -24,7 +24,9 @@ Use Node.js 24 (minimum 22.13) and run `npm ci` from the repository root. The DS
 
 Explain the user-visible change and list checks run or skipped. Submit only original work you can license under 0BSD or compatible third-party material. Preserve third-party licenses and update [NOTICE.md](NOTICE.md) when bundled dependencies change. See [release checks](docs/releasing.md) for how the package is verified.
 
-## Reviewing CI changes
+## Reviewing dependency and CI changes
+
+Dependabot batches routine npm minor and patch updates into one monthly pull request. Security updates do not wait for that batch. Before a release, run `npm outdated` and review major upgrades manually against the minimum Node version and the DSH host. Update `react` and `react-dom` together to match the host, and rebuild the client and notices when the bundler or Markdown dependencies change.
 
 Open the **Checks** tab on the pull request. If **Ready to merge** fails, inspect the first failing platform, package or dependency check in [CI](https://github.com/starryexplorer91-spec/dsh-margin-notes/actions/workflows/ci.yml). Check CodeQL separately. The release job is skipped on pull requests.
 

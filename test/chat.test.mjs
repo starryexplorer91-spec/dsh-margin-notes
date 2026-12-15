@@ -78,7 +78,7 @@ test('range only projects human text and visible, completed closing replies', ()
   const injected = user(15, 'NOT-CONTEXT'); injected.data.source.kind = 'injection'
   const interrupted = answer(16, 'NOT-STOP'); interrupted.data.finalNode.interrupted = true
   const { chat, ctx } = fixture([
-    user(1, '问题'), user(2, 'NOT-SECRET'), answer(5, '去**西门**或[南门](https://NOT-URL)<span hidden>NOT-INLINE</span>\n\n<!-- NOT-HIDDEN -->'),
+    user(1, '问题'), user(2, 'NOT-SECRET'), answer(5, '去**西门**或[南门](https://NOT-URL)<span hidden>NOT-INLINE</span>![NOT-ALT](https://NOT-IMAGE "NOT-TITLE")\n\n<!-- NOT-HIDDEN -->'),
     { ...user(8, 'NOT-TOOL'), kind: 'tool' }, { ...user(9, 'NOT-PRIVATE'), visibility: 'hidden' },
     { ...user(10, '补充'), kind: 'steering' }, running, work, abort, injected, interrupted,
   ])

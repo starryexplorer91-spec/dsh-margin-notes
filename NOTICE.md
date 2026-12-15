@@ -2,7 +2,7 @@
 
 The distributed browser component contains code from the following packages. React and React DOM are supplied by DSH and are not redistributed here.
 
-## entities 4.5.0 (BSD-2-Clause)
+## entities 8.1.0 (BSD-2-Clause)
 
 ```text
 Copyright (c) Felix Böhm
@@ -18,7 +18,7 @@ THIS IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRE
 EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## linkify-it 5.0.4 (MIT)
+## linkify-it 6.1.2 (MIT)
 
 ```text
 Copyright (c) 2015 Vitaly Puzrin.
@@ -45,7 +45,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## markdown-it 14.3.4 (MIT)
+## markdown-it 15.0.3 (MIT)
 
 ```text
 Copyright (c) 2014 Vitaly Puzrin, Alex Kocharin.
@@ -147,7 +147,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## uc.micro 2.1.0 (MIT)
+## uc.micro 3.0.0 (MIT)
 
 ```text
 Copyright Mathias Bynens <https://mathiasbynens.be/>
